@@ -1,0 +1,67 @@
+name: Validate Agent Skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Validate skill structure
+        run: python3 scripts/check_skill.py
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Verify Skills CLI discovery
+        run: |
+          npx -y skills@latest add . --list | tee /tmp/skills-list.txt && grep -q "delusional-prompts" /tmp/skills-list.txt
+
+      - name: Verify project-scoped Codex installation
+        run: |
+          target="$(mktemp -d)"
+          cd "$target"
+          npx -y skills@latest add "$GITHUB_WORKSPACE" \
+            --skill delusional-prompts \
+            --agent codex \
+            --yes \
+            --copy
+          installed="$target/.agents/skills/delusional-prompts"
+          test -f "$installed/SKILL.md"
+          test -f "$installed/references/modes-playbook.md"
+          test -f "$installed/references/examples.md"
+          echo "Project install: $installed"
+
+      - name: Verify global Codex installation
+        env:
+          HOME: ${{ runner.temp }}/codex-home
+        run: |
+          mkdir -p "$HOME"
+          npx -y skills@latest add "$GITHUB_WORKSPACE" \
+            --skill delusional-prompts \
+            --global \
+            --agent codex \
+            --yes \
+            --copy
+          installed="$HOME/.agents/skills/delusional-prompts"
+          test -f "$installed/SKILL.md"
+          test -f "$installed/references/modes-playbook.md"
+          test ! -e "$HOME/.codex/skills/delusional-prompts/SKILL.md"
+          npx -y skills@latest list --global | tee /tmp/global-skills-list.txt
+          grep -q "delusional-prompts" /tmp/global-skills-list.txt
+          echo "Global install: $installed"

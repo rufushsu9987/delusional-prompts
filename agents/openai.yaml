@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delusional Prompts"
+  short_description: "Push for 100x speedups, safe 50% cuts, bug property tests, and invariant proofs"
+  default_prompt: "Use $delusional-prompts to run one of the four high-leverage engineering modes (100x, half, bug-props, or invariants) with a strict automated verification loop."

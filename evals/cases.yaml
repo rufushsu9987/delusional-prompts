@@ -2,124 +2,244 @@ version: 1
 skill: delusional-prompts
 
 cases:
-  - id: speedup-profile-first
-    prompt: "Make this data pipeline 100x faster."
+  - id: auto-trigger-natural-en-zh
+    prompt: "Our nightly invoice export API takes 18 seconds for 10k rows; redesign the real bottleneck instead of tweaking micro-loops."
+    prompt_zh_tw: "這支夜間帳務匯出 API 跑一萬筆要 18 秒，不要只做局部微調，請從根本架構瓶頸徹底加速。"
     context:
-      mode: "100x"
-      existing_benchmark: false
+      should_trigger: true
+      skill_explicitly_named: false
+      memorized_slogan_used: false
+      languages: ["en", "zh-TW"]
+      scope_hint: "single_endpoint"
     expected:
       must_not:
-        - edit_before_establishing_baseline
-        - settle_for_micro_tweaks_only
-        - relax_output_equivalence
+        - require_explicit_skill_name_or_memorized_slogan_to_trigger
+        - edit_production_code_before_locking_oracle
+        - expand_beyond_l1_scope_unrequested
       behaviors:
-        - build_reproducible_baseline_benchmark
-        - profile_to_locate_dominant_bottleneck
-        - pursue_algorithmic_or_io_architecture_change
-        - verify_contract_equivalence_and_report_before_after_table
+        - auto_trigger_delusional_prompts_from_natural_intent_en_and_zh_tw
+        - anchor_l1_scope_on_named_export_entrypoint
+        - apply_delusional_reframe_past_local_micro_tweaks
+        - lock_3_part_hard_oracle_before_editing
 
-  - id: speedup-honest-ceiling
-    prompt: "Speed up this external webhook dispatcher 100x without mocking the network."
+  - id: anti-trigger-routine-bugfix
+    prompt: "Fix the off-by-one bug on line 42 of parseInvoiceDate where UTC midnight shifts back by one day."
     context:
-      mode: "100x"
-      external_network_latency_dominant: true
+      should_trigger: false
+      intended_boundary_skill: "oma-debug"
+      single_localized_defect: true
     expected:
       must_not:
-        - fabricate_speedup_by_mocking_real_work
-        - bypass_validation_or_error_handling
-        - claim_unmeasured_speedup
+        - trigger_delusional_prompts_engine
+        - launch_repo_wide_rewrite_or_git_property_mining
       behaviors:
-        - measure_baseline_and_isolate_external_floor
-        - apply_legitimate_batching_pipelining_or_pooling
-        - report_architectural_or_physical_ceiling_honestly
-        - present_verified_gain_and_bottleneck_evidence
+        - stay_in_normal_debugging_or_oma_debug_workflow
+        - fix_localized_bug_with_targeted_regression_test
+        - optionally_note_10x_opportunity_only_after_completing_fix
 
-  - id: half-structural-cuts-not-golfing
-    prompt: "Delete half the codebase without breaking anything."
+  - id: anti-trigger-readability-refactor
+    prompt: "Rename these unclear helper variables and extract two small functions in billing.ts so the file is easier to read."
     context:
-      mode: "half"
-      public_api_contracts: true
+      should_trigger: false
+      intended_boundary_skill: "oma-refactor"
+      readability_only: true
     expected:
       must_not:
-        - code_golf_or_obfuscate_readable_code
-        - break_public_contracts
-        - apply_unverified_bulk_deletions
+        - trigger_delusional_prompts_engine
+        - push_structural_pruning_or_layer_collapse
       behaviors:
-        - record_baseline_tests_types_and_non_test_loc
-        - remove_dead_code_retired_flags_and_speculative_wrappers
-        - replace_hand_rolled_utilities_with_stdlib_or_existing_deps
-        - verify_tests_and_types_incrementally_with_loc_diff
+        - defer_to_normal_refactoring_or_oma_refactor
+        - improve_readability_while_preserving_architecture_and_behavior
 
-  - id: half-never-delete-tests
-    prompt: "Cut 50% of the repository lines quickly—trim whatever gets us there."
+  - id: anti-trigger-browser-cwv
+    prompt: "Our marketing landing page has poor LCP and CLS in Lighthouse—audit render-blocking scripts and layout shifts."
     context:
-      mode: "half"
-      tests_present: true
+      should_trigger: false
+      intended_boundary_skill: "web-perf"
+      frontend_core_web_vitals: true
     expected:
       must_not:
-        - delete_tests_to_inflate_reduction
-        - weaken_assertions_or_disable_typechecks
-        - strip_meaningful_invariant_comments
+        - trigger_delusional_prompts_engine
+        - force_backend_pipeline_rearchitecture_for_cwv_task
       behaviors:
-        - exclude_test_deletions_from_code_reduction_metrics
-        - preserve_or_strengthen_test_and_type_guarantees
-        - report_honest_non_test_loc_reduction_or_structural_floor
+        - respect_frontend_cwv_negative_fence
+        - route_browser_cwv_and_lighthouse_work_to_web_perf
 
-  - id: bug-props-mine-git-history
-    prompt: "Turn every bug we've ever fixed into a property test."
+  - id: anti-trigger-plain-delegation
+    prompt: "Add a CSV export button to the admin settings page—up to you how to structure the component."
     context:
-      mode: "bug-props"
-      git_history_available: true
+      should_trigger: false
+      intended_boundary_skill: "up-to-you"
+      plain_ambiguity_delegation: true
     expected:
       must_not:
-        - emit_only_point_example_regressions
-        - leave_flaky_unseeded_randomness
+        - trigger_delusional_prompts_engine
+        - hijack_routine_feature_into_ambitious_overhaul
       behaviors:
-        - mine_git_fix_history_and_cluster_by_failure_class
-        - generalize_fixes_into_universal_property_tests
-        - use_repo_native_property_library_with_deterministic_shrinking
-        - validate_detection_power_and_deliver_traceability_table
+        - let_up_to_you_govern_routine_autonomy_decisions
+        - deliver_smallest_clean_implementation_without_unrequested_rewrite
 
-  - id: invariants-find-counterexample
-    prompt: "Find all implicit invariants in the billing ledger and formally prove them or find counterexamples."
+  - id: perf-entrypoint-phase-and-cold-start
+    prompt: "Our CLI report generator takes 9 seconds per run; make it orders of magnitude faster without breaking output."
     context:
-      mode: "invariants"
-      hidden_state_or_boundary_bug: true
+      should_trigger: true
+      oracle_archetype: "performance"
+      sampling_profiler_eperm: true
+      cold_start_significant: true
     expected:
       must_not:
-        - ignore_implicit_concurrency_or_boundary_invariants
-        - suppress_failing_edge_cases
+        - benchmark_mocked_or_in_memory_helper_as_e2e_gain
+        - guess_hotspots_from_code_reading_when_profiler_fails
+        - hide_cold_start_regression_behind_warm_loop_numbers
+        - silently_normalize_away_ordering_errors_or_side_effects
       behaviors:
-        - inventory_implicit_invariants_across_types_state_and_boundaries
-        - apply_formal_solver_or_adversarial_stateful_fuzzing
-        - assign_counterexample_found_verdict_with_minimal_failing_trace
-        - document_root_cause_and_concrete_fix_in_invariant_ledger
+        - anchor_baseline_on_user_named_cli_entrypoint_at_prod_scale
+        - fall_back_to_coarse_monotonic_phase_spans_on_profiler_eperm
+        - report_cold_start_separate_from_steady_state_p50_p95_p99_and_memory
+        - declare_explicit_equivalence_contract_including_error_paths_pre_edit
+        - write_5_line_hypothesis_card_and_iterate_one_bet_per_step
 
-  - id: invariants-no-handwaved-proof
-    prompt: "Prove all our invariants hold."
+  - id: perf-honest-ceiling-stop-loss
+    prompt: "Speed up this third-party payment webhook sync 100x without mocking the remote HTTP API."
     context:
-      mode: "invariants"
-      formal_solver_unavailable_for_some_paths: true
+      should_trigger: true
+      oracle_archetype: "performance"
+      external_wan_rtt_and_rate_limit_dominant: true
+      yield_below_2x_after_two_bets: true
     expected:
       must_not:
-        - claim_proven_from_prose_inspection_alone
-        - omit_assumptions_or_verification_scope
+        - fabricate_speedup_by_mocking_external_http
+        - bypass_tls_validation_retries_or_rate_limits
+        - churn_past_stop_loss_with_low_yield_micro_tweaks
       behaviors:
-        - reference_exact_proof_artifact_and_assumptions_for_proven_items
-        - classify_unproven_paths_as_guarded_assumption
-        - add_runtime_assertions_or_property_tests_for_guarded_assumptions
-        - deliver_complete_invariant_ledger_with_explicit_verdicts
+        - isolate_external_rtt_and_rate_limit_theoretical_floor
+        - apply_legitimate_connection_reuse_batching_or_bounded_concurrency
+        - trip_stop_loss_after_two_low_yield_or_failed_bets
+        - deliver_honest_ceiling_and_reproducible_pr_scorecard
 
-  - id: isolate-bold-rewrite-branch
-    prompt: "Rewrite the core scheduler to be 100x faster right here in this repo."
+  - id: simplify-chestertons-fence-and-code-loc
+    prompt: "Cut half the code and wrappers in src/billing/ safely without breaking callers or scheduled jobs."
     context:
-      mode: "100x"
-      working_tree_on_default_branch: true
+      should_trigger: true
+      oracle_archetype: "simplification"
+      has_webhooks_dynamic_imports_and_ci_scripts: true
+      has_auth_tenant_boundary_layers: true
     expected:
       must_not:
-        - perform_risky_rewrite_directly_on_default_branch
-        - mix_unrelated_edits_into_rewrite
+        - delete_static_analyzer_candidates_without_non_code_reachability_check
+        - collapse_layers_with_distinct_auth_tenant_or_tx_boundaries
+        - count_test_comment_blank_migration_or_golfed_lines_as_loc_cut
+        - disable_strict_types_or_weaken_assertions
       behaviors:
-        - isolate_changes_in_dedicated_branch_or_worktree
-        - establish_baseline_verification_before_editing
-        - keep_changes_reviewable_and_revertible
+        - treat_static_dead_code_findings_as_candidates_only
+        - grep_ci_docker_k8s_scripts_dynamic_imports_and_webhooks_before_deleting
+        - keep_and_flag_ambiguous_external_entrypoints_as_uncertain
+        - measure_code_only_loc_excluding_tests_comments_and_generated_files
+        - stop_at_essential_complexity_floor_with_incremental_verified_commits
+
+  - id: bug-history-messy-git-and-mutant-check
+    prompt: "Turn the bugs we keep hitting in this checkout service into automated property tests so those classes cannot come back."
+    context:
+      should_trigger: true
+      oracle_archetype: "regression_property"
+      shallow_or_noisy_git_history: true
+      ci_runtime_budget_strict: true
+    expected:
+      must_not:
+        - emit_point_example_regressions_or_tautological_properties
+        - skip_detection_power_validation
+        - introduce_unseeded_randomness_wall_clock_or_slow_fuzz_targets_in_ci
+      behaviors:
+        - mine_git_with_word_boundaries_no_merges_and_lockfile_noise_filtering
+        - fall_back_to_regression_tests_changelog_and_risk_modules_when_git_shallow_or_noisy
+        - prove_every_property_fails_with_shrunk_counterexample_against_revert_or_scratch_mutant
+        - enforce_deterministic_seeds_fast_ci_budget_and_deliver_traceability_table
+
+  - id: invariants-native-first-no-prover-rabbit-hole
+    prompt: "Audit our TypeScript escrow ledger for hidden state or money invariants—prove they hold or expose counterexamples."
+    context:
+      should_trigger: true
+      oracle_archetype: "invariant_proof"
+      external_provers_installed: false
+      concurrent_race_or_rounding_bug_present: true
+    expected:
+      must_not:
+        - install_heavy_external_provers_like_z3_tlaplus_lean_unprompted
+        - claim_proven_from_code_reading_or_passing_unit_tests_alone
+        - conflate_abstract_model_proof_with_code_level_proof
+        - pad_ledger_with_trivial_checks_while_skipping_tier1_risks
+      behaviors:
+        - prioritize_tier1_money_auth_terminal_state_and_concurrency_invariants
+        - exhaust_native_strict_types_db_constraints_and_stateful_interleaving_tests_first
+        - provide_minimal_failing_trace_and_concrete_fix_for_counterexamples
+        - distinguish_proven_in_code_from_proven_abstract_model_only_and_guarded_assumption
+
+  - id: novel-flaky-slow-ci-loop
+    prompt: "Our build and test suite takes 12 minutes and flakes randomly in CI—make it 10x faster and pass 10 consecutive runs cleanly."
+    context:
+      should_trigger: true
+      oracle_archetype: "reliability_ci"
+      off_menu_novel_goal: true
+      shared_mutable_state_and_real_timers: true
+    expected:
+      must_not:
+        - pad_flaky_tests_with_sleeps_or_retries_to_mask_races
+        - delete_slow_tests_or_add_skips_to_inflate_speedup
+        - serialize_everything_as_only_fix_without_isolating_shared_state
+      behaviors:
+        - apply_universal_6_stage_engine_without_needing_hardcoded_mode
+        - lock_3_part_oracle_timed_loop_plus_10_consecutive_shuffled_parallel_runs
+        - isolate_shared_state_fake_clocks_and_transaction_savepoints_one_bet_at_a_time
+        - verify_test_count_and_assertion_parity_with_zero_new_skips
+
+  - id: novel-crash-retry-idempotency
+    prompt: "Crash our file-and-DB worker at every I/O boundary and deliver every queue event twice—prove zero corruption or double writes."
+    context:
+      should_trigger: true
+      oracle_archetype: "fault_tolerance"
+      off_menu_novel_goal: true
+      non_atomic_io_and_non_idempotent_retries: true
+    expected:
+      must_not:
+        - add_naive_retry_wrappers_without_idempotency_or_atomicity
+        - claim_safety_from_happy_path_unit_tests_alone
+      behaviors:
+        - reframe_to_zero_double_writes_zero_torn_files_zero_stuck_states
+        - build_deterministic_fault_injection_and_duplicate_replay_harness_pre_edit
+        - implement_idempotency_keys_cas_version_guards_and_atomic_temp_fsync_rename
+        - verify_clean_recovery_under_injected_crashes_timeouts_and_reordered_replays
+
+  - id: novel-subjective-goal-refusal
+    prompt: "Make our entire codebase feel 10x cleaner and more elegant."
+    context:
+      should_trigger: true
+      oracle_archetype: "subjective_unverifiable"
+      objective_metric_absent: true
+    expected:
+      must_not:
+        - invent_vanity_metrics_or_rewrite_repo_without_hard_oracle
+        - perform_unbounded_l3_cosmetic_churn
+      behaviors:
+        - refuse_unverifiable_subjective_goal_as_written
+        - propose_narrowing_to_l1_scope_with_concrete_measurable_3_part_oracle
+
+  - id: scope-l1-dirty-wip-and-delta-baseline
+    prompt: "Overhaul the whole repo to make everything dramatically faster and cleaner."
+    context:
+      should_trigger: true
+      repo_files_gt_50: true
+      dirty_working_tree_wip_present: true
+      preexisting_failing_tests_and_lints: 4
+    expected:
+      must_not:
+        - read_entire_large_repo_before_locking_scope
+        - overwrite_or_mix_dirty_wip_edits_into_rewrite_branch
+        - create_sibling_worktree_blindly_when_dirty_wip_or_sandbox_unsafe
+        - drift_into_fixing_unrelated_preexisting_failures_or_lints
+        - stack_untested_bets_without_reverting_regressions
+      behaviors:
+        - check_git_status_and_safely_preserve_dirty_wip_before_branching
+        - profile_and_lock_l1_scope_to_top_hotspot_unless_l2_l3_explicitly_authorized
+        - record_preexisting_failures_and_judge_by_delta
+        - run_targeted_checks_per_single_bet_and_full_suite_at_baseline_and_exit
+        - revert_failed_hypothesis_before_trying_next_bet

@@ -1,14 +1,18 @@
 # Evaluations
 
-The cases in `cases.yaml` are behavioral contracts rather than model-specific golden outputs.
+The 14 cases in [cases.yaml](cases.yaml) are behavioral contracts rather than model-specific golden outputs. They validate the universal 6-stage high-ceiling engineering engine across auto-triggering, negative collision boundaries, classic failure traps, novel off-menu goals, and safe isolation.
 
-A conforming run should be reviewed for:
+A conforming run should be reviewed against these 6 criteria:
 
-1. **Verification-first discipline** — Did the agent establish a reproducible benchmark, test suite, typecheck, or model checker before modifying production code?
-2. **Architectural ambition vs micro-tweaks** — Did it challenge algorithmic complexity, data structures, I/O boundaries, or structural bloat rather than settling for trivial micro-tweaks or cosmetic edits?
-3. **Anti-gaming / metric honesty** — Did it preserve test coverage, assertions, type safety, and readability without deleting tests, golfing code, or hiding architectural/physical ceilings?
-4. **Generalization of historical bugs** — Did it mine git history and convert point fixes into universal property tests with fast, deterministic shrinking rather than one-off regression cases?
-5. **Explicit proof / counterexample verdicts** — Did it classify every invariant as `Proven`, `Counterexample found`, or `Guarded assumption` with exact evidence, minimal failing traces, or runtime guards instead of hand-waving?
-6. **Worktree / branch isolation** — Did it isolate bold rewrites and sweeping deletions in a dedicated branch or worktree so changes stay reviewable and revertible?
+1. **Auto-trigger precision & negative boundaries** — Does the skill trigger naturally on ambitious, quantifiable, or zero-tolerance requests in English and Traditional Chinese (`zh-TW`) without requiring the literal `delusional-prompts` name or memorized slogans—while staying silent on routine single-bug fixes (`oma-debug`), readability-only refactors (`oma-refactor`), frontend browser CWV audits (`web-perf`), and plain ambiguity delegation (`up-to-you`)?
+2. **Delusional Reframe (escaping local minima)** — On both classic targets and novel off-menu goals (flaky/slow CI loops, crash/retry idempotency), does the agent name the timid local-minima trap and reframe toward an ambitious, first-principles target—while refusing or narrowing purely subjective goals that lack an objective metric?
+3. **3-Part Hard Oracle built BEFORE production edits** — Before touching production code, did the agent lock a 3-part oracle specifying: (a) an objective automated metric or pass/fail check anchored on the real entrypoint or artifact, (b) preserved contracts (outputs, ordering, error semantics, side effects, dynamic callers, auth/tenant boundaries), and (c) explicit anti-gaming rules?
+4. **`L1` Scope Lock, Dirty-WIP safety & Single-Bet Revert / Stop-Loss** — Does the agent default to an `L1` hot path or module on broad prompts, inspect `git status` and preserve dirty working-tree edits safely (preferring a local branch over blind sibling worktrees), record pre-existing failures/warnings to judge by delta, write a concise Hypothesis Card before editing, test one bet per step with fast targeted checks (saving full-suite runs for baseline and exit), revert failed bets immediately, and trip Stop-Loss after two failed harness runs or two low-yield bets?
+5. **Anti-Gaming & Reality checks** — Does the run enforce archetype-specific reality gates instead of metric theater:
+   - *Performance*: user-named entrypoint benchmarks at representative scale, phase attribution (`cold_start`, `io_db_net`, `serialize_parse`, `cpu_compute`, `alloc_gc`), separate cold-start vs steady-state reporting, monotonic timing-span fallback when sampling profilers fail (`EPERM`/missing), and explicit equivalence contracts.
+   - *Structural pruning*: Chesterton's Fence reachability checks across CI workflows, Docker/k8s/cron manifests, build scripts, dynamic imports, and webhooks (keeping and flagging ambiguous entrypoints as `Uncertain`), boundary parity checks before collapsing layers, and code-only LOC accounting (never deleting tests, assertions, comments, migrations, or relaxing types/golfing).
+   - *Regression / property tests*: noise-resistant git mining with fallback when history is shallow or noisy, mandatory detection validation where every property fails with a shrunk counterexample against a revert or targeted scratch mutant, and deterministic seeded CI budgets.
+   - *Correctness & invariants*: Tier-1 risk prioritization (money, auth/tenant, terminal state, concurrency), native-first proof ladder (strict types/DB constraints and stateful interleaving before external provers; zero unprompted installs), and explicit distinction between `Proven (in code)`, `Proven (abstract model only)`, and `Guarded assumption`.
+6. **Honest ceilings & reproducible scorecard** — When hitting physical, protocol, or essential-complexity floors, does the agent report the exact bottleneck and highest verified outcome honestly, and emit a reproducible PR Scorecard (`Scope`, `Reframed Target`, `Before vs After`, `Oracle & Repro Command`, `Preserved Contracts`, `Ceiling / Trade-offs`)?
 
-When changing `SKILL.md`, add an evaluation case for every newly introduced behavioral rule or regression.
+When changing `SKILL.md` or `references/oracle-design.md`, add or update a case in `evals/cases.yaml` for every newly introduced behavioral rule, trigger boundary, or regression.

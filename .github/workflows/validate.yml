@@ -43,8 +43,9 @@ jobs:
             --copy
           installed="$target/.agents/skills/delusional-prompts"
           test -f "$installed/SKILL.md"
-          test -f "$installed/references/modes-playbook.md"
+          test -f "$installed/references/oracle-design.md"
           test -f "$installed/references/examples.md"
+          test ! -e "$installed/references/modes-playbook.md"
           echo "Project install: $installed"
 
       - name: Verify global Codex installation
@@ -60,7 +61,9 @@ jobs:
             --copy
           installed="$HOME/.agents/skills/delusional-prompts"
           test -f "$installed/SKILL.md"
-          test -f "$installed/references/modes-playbook.md"
+          test -f "$installed/references/oracle-design.md"
+          test -f "$installed/references/examples.md"
+          test ! -e "$installed/references/modes-playbook.md"
           test ! -e "$HOME/.codex/skills/delusional-prompts/SKILL.md"
           npx -y skills@latest list --global | tee /tmp/global-skills-list.txt
           grep -q "delusional-prompts" /tmp/global-skills-list.txt

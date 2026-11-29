@@ -1,116 +1,151 @@
-# Calibration Examples
+# Universal Engine Instantiations
 
-Good-vs-bad calibration examples across all four `delusional-prompts` modes, contrasting verified engineering wins against metric-gaming anti-patterns.
+Every example below applies the **same universal 6-stage engineering engine** (`Anchor Scope -> Delusional Reframe -> 3-Part Hard Oracle -> Hypothesis Card & Revert Loop -> Anti-Gaming Audit -> Honest Ceiling Scorecard`) rather than a fixed menu of modes. Each contrasts a verified engineering breakthrough against common metric-gaming failures.
 
 ## Table of Contents
 
-- [Mode 1 (`100x`): Architectural Win vs. Benchmark Cheating](#mode-1-100x-architectural-win-vs-benchmark-cheating)
-- [Mode 1 (`100x`): Honest Physical Ceiling Calibration](#mode-1-100x-honest-physical-ceiling-calibration)
-- [Mode 2 (`half`): Structural Pruning vs. Metric Gaming](#mode-2-half-structural-pruning-vs-metric-gaming)
-- [Mode 3 (`bug-props`): Universal Properties vs. Point Regression Tests](#mode-3-bug-props-universal-properties-vs-point-regression-tests)
-- [Mode 4 (`invariants`): Formal Proof and Counterexample Hunting vs. Hand-Waving](#mode-4-invariants-formal-proof-and-counterexample-hunting-vs-hand-waving)
+- [1. Export Pipeline & Cold-Start Speedup (`100x` Performance)](#1-export-pipeline--cold-start-speedup-100x-performance)
+- [2. Safe Structural Pruning (`half` + Chesterton's Fence)](#2-safe-structural-pruning-half--chestertons-fence)
+- [3. Bug-History Elimination (`bug-props` + Messy Git & Mutant Gate)](#3-bug-history-elimination-bug-props--messy-git--mutant-gate)
+- [4. Implicit Invariants & Race Hunting (Native-First vs. Prover Rabbit Hole)](#4-implicit-invariants--race-hunting-native-first-vs-prover-rabbit-hole)
+- [5. Flaky, Slow CI & Test Suite (`10x` Flake-Free Loop)](#5-flaky-slow-ci--test-suite-10x-flake-free-loop)
+- [6. Crash & Retry Idempotency Under Fault Injection](#6-crash--retry-idempotency-under-fault-injection)
+- [7. Making Illegal States Unrepresentable at Domain Boundaries](#7-making-illegal-states-unrepresentable-at-domain-boundaries)
+- [8. Off-Menu Target: Container Image & Cold-Boot Footprint (`custom-target`)](#8-off-menu-target-container-image--cold-boot-footprint-custom-target)
+- [Stage-3 Refusal Gate: Subjective Requests Without an Oracle](#stage-3-refusal-gate-subjective-requests-without-an-oracle)
 
 ---
 
-## Mode 1 (`100x`): Architectural Win vs. Benchmark Cheating
+## 1. Export Pipeline & Cold-Start Speedup (`100x` Performance)
 
-**Scenario:** An invoice export endpoint takes `12.4 s` (p95) to export `10,000` line items. User asks: *"Make this 100x faster."*
-
-### Bad (Metric Gaming / Micro-Tweaks)
-
-- Skips building a seeded end-to-end benchmark; times only a warm in-memory helper function on `10` rows.
-- Removes schema validation and null checks on input rows to shave milliseconds.
-- Replaces `array.map()` with manual `for` loops and reports `1.3x` local gain, or measures cached repeat hits and claims `200x`.
-- Breaks field ordering or drops floating-point rounding consistency without checking output equivalence.
-
-### Good (Verified Architectural Win)
-
-1. **Baseline & Profile**: Builds a deterministic seeded Postgres + HTTP benchmark (`10,000` rows, warmup + 20 measured runs). Flamegraph and SQL query log show `71%` wall time in N+1 item-tax queries, `21%` recompiling the JSON validator per row, and `6%` buffering the full JSON string in memory.
-2. **Architectural Fix**:
-   - Replaces `10,000` per-item queries with one `JOIN` + `ANY($1)` batch query.
-   - Hoists validator compilation to module startup.
-   - Streams NDJSON rows directly through a buffered writer instead of building an intermediate object array.
-3. **Equivalence & Result**: Differential test confirms byte-identical normalized records against the original endpoint on `10,000` seeded fixtures plus edge cases; full test suite passes. Verified p95 drops `12.4 s -> 98 ms` (**`126.5x`** speedup), peak heap drops `410 MB -> 28 MB`.
+- **User's Problem**: *"Our nightly invoice export CLI takes `12.4 s` for `10,000` rows. Speed it up."*
+- **Scope (`L1`)**: `src/cli/export-invoices.ts` on branch `delusional/export-speed` (dirty WIP preserved on separate stash).
+- **Timid Trap**: Replacing `array.map()` with manual `for` loops, or timing a warm in-memory helper on `50` mocked rows.
+- **Delusional Reframe**: Cut real CLI end-to-end time by `100x` (`< 150 ms` warm, `< 250 ms` cold) at `N = 10,000` seeded rows.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Timed CLI entrypoint against seeded Postgres (`N = 10,000`), recording cold-start and steady-state `p50/p95/p99` + peak RSS. Container `perf`/`0x` hit `EPERM`, so monotonic `performance.now()` phase spans measure `cold_start` (`4%`), `io_db_net` (`70%`), `serialize_parse` (`20%`), `cpu_compute` (`4%`), `alloc_gc` (`2%`).
+  - *(b) Preserved Contract*: Byte-identical NDJSON lines, exact field ordering, exit codes, validation errors on malformed rows, and audit-log row count.
+  - *(c) Anti-Gaming Rules*: No DB mocking, no skipping validation, no warm-only timing.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Hypothesis bets collapse `10,000` per-row tax queries into one `JOIN` (`io_db_net` `-99%`), hoist validator compilation out of the row loop, and stream output instead of buffering objects. Warm `p95` drops `12.4 s -> 98 ms` (**`126.5x`**), cold CLI drops `12.9 s -> 185 ms` (**`69.7x`**), peak RSS drops `410 MB -> 28 MB`.
+  - *Anti-Gaming Failure*: An earlier draft dropped schema validation and benchmarked a warm 50-row pure function in-memory (`200x` claim) while real CLI cold-start barely moved (`1.3x`).
+  - *(Ceiling note)*: If an external HTTP API lacks batching and enforces a `20 req/s` token bucket, the same loop stops honestly at **`14.4x`** via connection reuse + bounded concurrency and reports the upstream rate limit as the physical ceiling.
 
 ---
 
-## Mode 1 (`100x`): Honest Physical Ceiling Calibration
+## 2. Safe Structural Pruning (`half` + Chesterton's Fence)
 
-**Scenario:** A CLI bulk-syncs `500` records to a third-party REST API lacking a batch endpoint. User asks: *"Make this 100x faster."*
-
-### Bad
-
-- Mocks the third-party HTTP server in the benchmark to report a fake `150x` speedup.
-- Disables TLS verification or drops retry/rate-limit handling, causing silent 429 failures in production.
-
-### Good
-
-1. **Baseline & Profile**: Sequential requests take `62.0 s` (`~124 ms` per TLS+HTTP roundtrip).
-2. **Architectural Fix**: Adds HTTP/2 connection reuse + bounded concurrent worker pool (`concurrency=16` respecting API rate limits) and local diffing to skip unchanged records.
-3. **Honest Ceiling Report**: End-to-end sync drops `62.0 s -> 4.3 s` (**`14.4x`**). Report explains the exact floor: upstream enforces a single-item endpoint with a `20 req/s` token bucket and `~90 ms` WAN RTT, capping achievable wall-time reduction below `100x` without an upstream batch API.
-
----
-
-## Mode 2 (`half`): Structural Pruning vs. Metric Gaming
-
-**Scenario:** A TypeScript service has `14,200` non-test LOC across `118` files, carrying retired v1 API compatibility layers, single-implementation factories, and custom utility helpers. User asks: *"Delete half the codebase without breaking anything."*
-
-### Bad (Metric Gaming / Code-Golfing)
-
-- Deletes unit tests, JSDoc comments, and TypeScript interfaces to inflate deleted line counts.
-- Disables `strict: true` in `tsconfig.json` and replaces explicit error handling with `any` casts.
-- Compresses multi-line logic into unreadable nested ternaries and 220-character single lines.
-- Quietly removes legacy CLI flags or HTTP error codes still expected by callers.
-
-### Good (Verified Structural Cut)
-
-1. **Baseline**: Records `tokei` non-test LOC (`14,200` across `118` files), `npm test` (`312` passing), `tsc --noEmit` (clean), and all public HTTP routes, exported SDK types, and CLI flags.
-2. **Incremental Verified Cuts** (6 cohesive commits on branch `delusional/half-cleanup`, running `tsc --noEmit && npm test` after each):
-   - Delete dead code and retired `ENABLE_LEGACY_V1` branches identified by `knip`: `-2,350` LOC.
-   - Collapse 4 pass-through `Controller -> Facade -> Service -> Store` layers and single-implementation `RepositoryFactory` wrappers: `-3,180` LOC.
-   - Replace custom `retryWithBackoff`, `deepClone`, and `parseDuration` helpers with `structuredClone` and existing workspace dependencies: `-1,120` LOC.
-   - Merge 3 duplicate pagination/validation modules into one shared helper: `-620` LOC.
-3. **Result**: `14,200 -> 6,930` non-test LOC (`-51.2%`), `118 -> 54` files, `3` unused npm packages removed. All `312` contract/behavior tests remain intact and passing with strict TypeScript enabled.
+- **User's Problem**: *"This TypeScript billing service is drowned in pass-through wrappers and dead files—cut it down safely."*
+- **Scope (`L1`)**: `src/billing/` (`14,200` code-only LOC via `tokei`, `312` green tests, clean `tsc --noEmit`).
+- **Timid Trap**: Blindly deleting everything `knip` reports, removing tests/comments to inflate line cuts, or merging tenant-scoped middleware into one big handler.
+- **Delusional Reframe**: Cut `50%` of non-test, non-generated production code lines with zero broken HTTP, webhook, cron, or tenant contracts.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: `tokei` `Code` column excluding tests, comments, blanks, and migrations + `tsc --noEmit` + full contract suite (`312` tests).
+  - *(b) Preserved Contract*: Full reachability check across `.github/`, `Dockerfile*`, `package.json` scripts, webhook paths, and dynamic `import()`; identical auth/tenant/transaction checks before collapsing layers.
+  - *(c) Anti-Gaming Rules*: Zero deleted contract tests, zero `any`/`@ts-ignore`, zero single-line statement packing.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Reachability grep catches a Stripe webhook handler (`routes/webhooks/stripe.ts`) and a `.github/workflows` cron script flagged by `knip` (`Uncertain — keep & flag` / kept). Three cohesive cuts remove retired `v1` branches (`-2,140` LOC), 4 genuine pass-through `Facade` wrappers (`-2,320` LOC), and custom helpers replaced by `structuredClone` (`-1,080` LOC): `14,200 -> 8,660` code LOC (**`-39.0%`**). The loop stops honestly at the essential domain/tenant boundary floor instead of eroding auth isolation to hit `50%`.
+  - *Anti-Gaming Failure*: Deleting JSDoc comments, dropping 60 tests, and disabling `strict: true` hits `-52%` on `wc -l` while silently introducing an unguarded cross-tenant read.
 
 ---
 
-## Mode 3 (`bug-props`): Universal Properties vs. Point Regression Tests
+## 3. Bug-History Elimination (`bug-props` + Messy Git & Mutant Gate)
 
-**Scenario:** Git history shows 9 past bug fixes: CSV quote escaping, overlapping cursor pagination, duplicate webhook delivery charging twice, negative discount overflow, and DST timestamp sort inversion. User asks: *"Turn every bug we've ever fixed into a property test."*
-
-### Bad
-
-- Never runs `git log`; invents 3 generic smoke tests.
-- Copies exact failing literals from PR titles (`expect(parseCsv('"a,b"')).toEqual(['a,b'])`) and calls them property tests.
-- Uses random generators without checking whether the property would actually catch the original bug if reverted.
-
-### Good
-
-1. **Git History Mining**: Runs `git log --grep='fix\|bug\|regression' -i --stat`, inspects the 9 commits, and clusters them into 5 failure classes.
-2. **Generalized Properties** (using `fast-check` / `hypothesis` / `rapid`):
-   - *CSV quoting* -> **Roundtrip**: for arbitrary `string[][]` containing quotes, commas, CRLF, and Unicode, `parseCsv(formatCsv(rows))` equals `rows`.
-   - *Cursor pagination* -> **Partition conservation**: concatenating pages of any `pageSize >= 1` over arbitrary timestamp-tied items yields the exact sorted set with zero duplicates or gaps.
-   - *Webhook retries* -> **Idempotency**: replaying any permutation of duplicate webhook events yields identical final ledger balances as deduplicated once-only delivery.
-   - *Discounts* -> **Conservation & bounds**: for any `price >= 0` and valid coupon list, `0 <= finalPrice <= price` and `discountApplied + finalPrice == price`.
-   - *Timestamp sort* -> **Total-order & DST stability**: UTC instant ordering matches ISO-8601 epoch comparison across DST transitions.
-3. **Detection Power Check & Ledger**: Temporarily reverts each historical bug in a scratch check to verify the corresponding property fails with a shrunk counterexample, restores the fix, commits deterministic regression seeds, and delivers the Commit -> Property -> Result traceability table.
+- **User's Problem**: *"Make sure none of our historical CSV, pagination, webhook, or discount bugs ever regress again."*
+- **Scope (`L1`)**: `src/core/` parser, pagination, and billing modules on a shallow squash-merged repository.
+- **Timid Trap**: Copying 4 literal example values from PR titles into `expect(...)` unit tests, or running `git log -n 100` on squash-merged `wip` history and giving up.
+- **Delusional Reframe**: Convert every historical failure class into universal property tests proven to fail on single-line bug mutants within CI time limits.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Noise-filtered git mining (`--no-merges`, `--stat`, fallback to regression test diffs and `CHANGELOG` when commit messages are noisy) -> native `fast-check` properties capped at `<= 2 s/prop` (`<= 10 s` total) with pinned seeds.
+  - *(b) Preserved Contract*: Zero flakes across repeated seeded runs; exact coverage of all mined failure classes.
+  - *(c) Anti-Gaming Rules*: Every new property must **fail with a shrunk counterexample** against a temporary revert or single-line scratch mutant; no tautologies (`f(x) == f(x)`), no `Math.random()`/`Date.now()`.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: 5 properties (CSV quote/CRLF roundtrip, cursor partition conservation across ties, duplicate webhook idempotency, discount conservation `0 <= final <= price`, UTC/DST total order) each fail on scratch single-line mutants (`off-by-one`, missing dedupe guard, rounding drift) and run in `3.4 s` total.
+  - *Anti-Gaming Failure*: Skipping the mutant gate shipped an over-filtered `fc.pre(...)` property that silently skipped malformed inputs and passed even with the CSV bug re-introduced.
 
 ---
 
-## Mode 4 (`invariants`): Formal Proof and Counterexample Hunting vs. Hand-Waving
+## 4. Implicit Invariants & Race Hunting (Native-First vs. Prover Rabbit Hole)
 
-**Scenario:** An escrow wallet tracks `PENDING -> AUTHORIZED -> CAPTURED | VOIDED` states with per-tenant balances and partial captures. User asks: *"Find all implicit invariants, formally prove them or find counterexamples."*
+- **User's Problem**: *"Audit our escrow wallet (`AUTHORIZED -> CAPTURED | VOIDED`)—prove its invariants or find counterexamples."*
+- **Scope (`L1`)**: `src/wallet/escrow.ts` and ledger SQL queries (TypeScript + Postgres repo; no external solvers pre-installed).
+- **Timid Trap**: Reading `if (balance < amount) throw` and declaring invariants "proven by inspection", OR wasting 30 minutes installing Java/TLA+/Z3 unprompted.
+- **Delusional Reframe**: Exhaustively attack every Tier-1 money, state, and concurrency invariant to produce either a counterexample trace or a code-bound proof.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Tier-1 inventory (ledger conservation, fee split remainder, terminal exclusivity, tenant isolation) tested via native strict `tsc`, DB `CHECK`/`UNIQUE` constraints, and a 45-line `fc.asyncModelRun` concurrent interleaving harness.
+  - *(b) Preserved Contract*: Exact verdict split (`Proven (in code)` vs `Proven (abstract model only; code binding via <check>)`), plus all existing API signatures.
+  - *(c) Anti-Gaming Rules*: Zero unprompted prover installs, zero prose-only "proven" claims.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: `fc.asyncModelRun` surfaces a 3-step concurrent `capture()` + `void()` TOCTOU race and a 3-way remainder-loss bug (`101 / 3 -> 99` cents) in `4 s` natively. Fixed via atomic `UPDATE ... WHERE status = 'AUTHORIZED' AND version = $v` (`Proven (in code)` via DB conditional update test; `Counterexample found` -> fixed + pinned regression seed for fee remainder). Gateway webhook clock skew is recorded as `Guarded assumption` with a monotonic sequence table.
+  - *Anti-Gaming Failure*: Hand-transcribing an idealized TLA+ spec assuming "atomic transitions" while production code lacked `WHERE version = $v` claimed `Proven` on a broken implementation.
 
-### Bad
+---
 
-- Reads `wallet.ts`, sees `if (balance < amount) throw`, and writes: *"Balance non-negativity and valid transitions are proven by code inspection and 6 passing unit tests."*
-- Misses concurrent `capture()` + `void()` TOCTOU races and integer rounding drift when splitting fees across partial captures.
+## 5. Flaky, Slow CI & Test Suite (`10x` Flake-Free Loop)
 
-### Good
+- **User's Problem**: *"Our backend test suite takes 4 minutes and fails randomly twice a day."*
+- **Scope (`L1`)**: `tests/integration/` + `vitest.config.ts`.
+- **Timid Trap**: Adding `--runInBand` (serializing tests) and `retry(3)` or longer `sleep()` waits to hide flakes.
+- **Delusional Reframe**: Run the full build + typecheck + test suite `10x` faster (`< 25 s`) with **zero** failures across 10 consecutive parallel, shuffled-order runs.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Timed `tsc --noEmit && vitest run` plus `10` consecutive `--sequence.shuffle --pool=threads` runs.
+  - *(b) Preserved Contract*: Test count `>=` baseline (`312` tests), full semantic assertions intact.
+  - *(c) Anti-Gaming Rules*: `0` new skips (`it.skip`), `0` retry masking, `0` weakened assertions.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Monotonic timing spans attribute `68%` to per-file container DB wipes and `24%` to `sleep(250)` polling + barrel imports. Switching to per-test SQL transaction savepoints, fake timers, and direct module imports cuts runtime `242 s -> 18.4 s` (**`13.1x`**), passing `10/10` parallel shuffled runs (`0` flakes).
+  - *Anti-Gaming Failure*: Adding `retry: 3` and `--maxWorkers=1` dropped flake rate visually while pushing wall time to `6m 10s` and masking a shared-singleton race.
 
-1. **Implicit Invariant Inventory**: Lists 6 invariants (non-negative available balance, conservation `held + available == totalDeposits - totalCaptured`, terminal-state immutability, single-terminal-outcome exclusivity, integer fee rounding conservation, tenant isolation on queries).
-2. **Strongest Checks & Verdicts**:
-   - *Discount/fee split conservation*: Encoded in Z3 (`z3-solver`) over 64-bit integer cents -> **Counterexample found** for `amount = 101, parts = 3` (`33 + 33 + 33 != 101` losing `2` cents on partial capture). Fixed via remainder-to-final-capture allocation and re-verified in Z3 -> now **Proven** for `0 <= amount <= 10^12, 1 <= parts <= 100`.
-   - *Terminal-state exclusivity (`CAPTURED` vs `VOIDED`)*: Checked via TLA+ / `rapid.StateMachine` concurrent interleaving -> **Counterexample found** (3-step concurrent trace: Actor A reads `AUTHORIZED`, Actor B reads `AUTHORIZED` and commits `VOIDED`, Actor A commits `CAPTURED` without version guard). Fixed using atomic `UPDATE ... WHERE status = 'AUTHORIZED' AND version = $v`; bounded model check passes across `N <= 3` concurrent actors -> **Proven** (under atomic row-lock assumption).
-   - *External payment webhook ordering*: Cannot formally constrain remote gateway clock skew -> **Guarded assumption** (enforced monotonic sequence check + idempotency key table + runtime alert assertion).
-3. **Delivery**: Outputs the complete Invariant Ledger (`Invariant | Location | Verdict | Evidence / Scope / Fix`) with committed Z3 script, model check, and regression property test for every counterexample discovered.
+---
+
+## 6. Crash & Retry Idempotency Under Fault Injection
+
+- **User's Problem**: *"Payment webhook retries and mid-job crashes sometimes double-charge or leave orders stuck in `PROCESSING`."*
+- **Scope (`L1`)**: `src/workers/payout-processor.ts`.
+- **Timid Trap**: Wrapping downstream API calls in `try { retry(3) }` without atomic state transitions or idempotency keys.
+- **Delusional Reframe**: Crash at any I/O boundary, fail every dependency, and deliver every webhook twice — prove **zero** double-writes, **zero** torn files, and **zero** stuck states.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Deterministic local fault-injection harness injecting duplicate/out-of-order events, `429`/`500`/timeout faults, mid-write process kills, and expired worker leases over `200` seeded scenarios.
+  - *(b) Preserved Contract*: Final ledger balances match exact once-only execution; completed receipts remain recoverable after restart.
+  - *(c) Anti-Gaming Rules*: Faults must run across real serialization and DB/file commit boundaries (no bypassing persistence).
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Replay exposes a non-atomic JSON checkpoint write and missing unique idempotency constraint; fixed via transactional outbox + unique `idempotency_key` + atomic `temp+fsync+rename` + lease reaper (`0/200` double-writes or stuck states).
+  - *Anti-Gaming Failure*: Mocking the storage client with an in-memory `Map` hid torn partial writes and non-unique constraint races.
+
+---
+
+## 7. Making Illegal States Unrepresentable at Domain Boundaries
+
+- **User's Problem**: *"Quiz question payloads keep crashing UI components because missing fields slip past JS parsers."*
+- **Scope (`L1`)**: `lib/question-model.ts` + `lib/*-question-parser.js` (pre-existing dirty edits in `app/globals.css` isolated and untouched).
+- **Timid Trap**: Scattering `q.options?.length ?? 0` optional-chaining checks across 15 components.
+- **Delusional Reframe**: Make invalid domain states and unchecked external JSON unrepresentable at compile time — `0` new `any`, `0` unchecked parser boundaries.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: Strict `tsc --noEmit` (`0` new `any`/`@ts-ignore`) + negative `@ts-expect-error` compile tests rejecting illegal cross-variant payloads + boundary fuzz test on malformed JSON.
+  - *(b) Preserved Contract*: All `22` existing unit tests and valid fixture outputs remain identical; dirty UI files untouched.
+  - *(c) Anti-Gaming Rules*: No `as unknown as T` casts, no relaxing `tsconfig.json`.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Replaces the optional-field soup interface with a discriminated union (`multiple-choice | ordered-response | hotspot | matching`) and a single Parse-Don't-Validate edge decoder, catching 3 silent parser field mismatches at compile time and removing 14 defensive runtime fallbacks.
+  - *Anti-Gaming Failure*: Adding `as Question` at parser exits satisfied `tsc` without validating external JSON, crashing at runtime on malformed inputs.
+
+---
+
+## 8. Off-Menu Target: Container Image & Cold-Boot Footprint (`custom-target`)
+
+- **User's Problem**: *"Our Node service Docker image is `1.42 GB` and takes `9.1 s` to cold-start on autoscaling."*
+- **Scope (`L1`)**: `Dockerfile` + `.dockerignore` + startup entrypoint.
+- **Timid Trap**: Refusing because container footprint isn't a classic perf/LOC prompt, or deleting random logs inside the repo.
+- **Delusional Reframe**: Cut compressed image footprint by `10x` (`< 150 MB`) and container cold-boot latency by `5x` with full runtime TLS and E2E parity.
+- **Locked 3-Part Oracle**:
+  - *(a) Objective Check*: `docker image inspect` size + fresh container cold-boot-to-`/healthz` monotonic timer.
+  - *(b) Preserved Contract*: Full E2E suite + outbound TLS webhook + timezone/native-addon check run *inside* the built image.
+  - *(c) Anti-Gaming Rules*: No stripping required CA certs/`tzdata`, no lazy runtime downloads on startup.
+- **Verified Outcome vs. Anti-Gaming Failure**:
+  - *Verified*: Multi-stage build + distroless/slim runtime + `.dockerignore` + pruning build-only `devDependencies`, C++ headers, and test fixtures shrinks image `1.42 GB -> 118 MB` (**`12.0x`**) and cold boot `9.1 s -> 1.4 s` (**`6.5x`**) with all TLS/E2E container checks passing.
+  - *Anti-Gaming Failure*: Switching to an empty base image without `ca-certificates` hit `82 MB` and passed mocked unit tests, then crashed on the first live HTTPS webhook inside the container.
+
+---
+
+## Stage-3 Refusal Gate: Subjective Requests Without an Oracle
+
+- **User's Problem**: *"Make our codebase 10x cleaner and 10x better developer experience."*
+- **Stage-3 Action**: Do **not** start editing. Explicitly explain that *"10x cleaner"* and *"better DX"* have no objective, ungameable automated pass/fail oracle, and propose concrete, quantifiable re-anchors (e.g., *"Cut build+test cold loop from 90s to <10s across 10 runs"* or *"Eliminate all `any` casts and unvalidated JSON parses in `src/api/`"*) before making any code change.

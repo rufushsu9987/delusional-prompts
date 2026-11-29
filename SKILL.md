@@ -1,101 +1,95 @@
 ---
 name: delusional-prompts
-description: "High-leverage engineering skill backed by strict automated verification loops. Use when asked for 'delusional prompts', 'make this 100x faster', '100x speedup', 'delete half the codebase without breaking anything', '安全砍半', 'turn every bug we've ever fixed into a property test', 'bug 轉 property test', 'find all implicit invariants, formally prove them or find counterexamples', or '形式化驗證不變量'. Profile before optimizing, prune bloat without breaking contracts, generalize git bug history into property tests, and prove invariants or surface counterexamples."
+description: "High-leverage engineering breakthroughs beyond timid incremental tweaks ('delusional prompts'). Triggers naturally whenever the user wants an order-of-magnitude, structural, or zero-tolerance jump backed by hard verification: drastic speedups, profiling, or CI/build loops ('100x faster', '數量級加速'), slashing dead layers/bloat ('delete half', '安全砍半', '大幅瘦身'), turning bug classes into property/automated checks ('防回歸'), hardening flaky retries, illegal states, or invariants ('消除非法狀態', '找反例'), or any ambitious quantifiable goal. Reframe first, lock an ungameable oracle before editing, and isolate safely. Do NOT use for small features/PRs, routine single-bug fixes (oma-debug), readability-only refactors (oma-refactor), browser CWV audits (web-perf), threat-model/AppSec scans (security-*), review-only QA (oma-qa), or plain delegation (up-to-you)."
 license: MIT
 compatibility: Works with Agent Skills-compatible clients (Codex, Claude Code, Antigravity, Orca). Requires local repo tools for benchmarks, tests, and verification.
 metadata:
   author: Rufus Hsu
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/rufushsu9987/delusional-prompts
 ---
 
 # Delusional Prompts
 
-Your prompts should feel a little delusional — ambitious targets break conservative local-minima edits only when paired with a fast, objective verification loop.
+## Core Principle
+
+Timid goals keep agents trapped in local-minima patches. Pair an **Extreme Reframe**—a target impossible to hit via cosmetic tweaks—with an **Ungameable Verification Loop** locked *before* touching production code.
 
 ## Non-Negotiable Guardrails
 
-1. **Verify first, edit second**: Build or verify a repeatable benchmark, test suite, typecheck, or property/model checker *before* touching production code.
-2. **Isolate bold changes**: Work in a dedicated git branch or worktree so every ambitious pass stays reviewable and cleanly revertible.
-3. **Never game the metric**: Never delete or weaken tests or assertions, skip edge cases, disable type checks or lints, widen tolerances silently, or code-golf readability to hit a target number.
-4. **Report ceilings honestly**: When 100x speedup or 50% reduction hits a physical, protocol, or irreducible-complexity floor, report the exact bottleneck and highest verified gain achieved.
-5. **Gate destructive or external actions**: Ask before force-pushing, migrating production data, deleting persisted data, publishing releases, or breaking documented public contracts without authorization.
+1. **Verify before editing**: Lock a repeatable benchmark, equivalence check, property/mutant gate, or type/state oracle before editing production code.
+2. **Isolate safely**: Check `git status --short` first. Work on a local branch (`git switch -c delusional/<target>`) or clean sibling worktree, and explicitly preserve dirty WIP before starting.
+3. **Never game metrics**: Never delete or weaken tests/assertions, skip edge cases, relax types (`any`, `@ts-ignore`, `# type: ignore`), code-golf readability, strip comments/migrations to inflate LOC cuts, or swap in toy/mocked benchmarks.
+4. **Report ceilings honestly**: When physical I/O, external limits, or essential domain complexity cap the gain, stop cleanly and report the exact bottleneck and highest verified result.
+5. **Gate external or destructive actions**: Stop and ask before force-pushing, dropping data, migrating live schemas, breaking public contracts without approval, or installing heavy unrequested external toolchains.
 
-## Mode Selector
+## The Universal 6-Stage Engine
 
-Select the mode matching the request (run multiple modes sequentially in separate verified commits):
+### 1. Anchor Scope & Reality (`L1` Default)
 
-| Mode | Trigger examples | Primary target |
-|---|---|---|
-| `100x` | "make this 100x faster", "100x speedup" | Order-of-magnitude latency, throughput, or allocation gains |
-| `half` | "delete half the codebase without breaking anything", "安全砍半" | Structural bloat, dead paths, and redundant abstractions |
-| `bug-props` | "turn every bug we've ever fixed into a property test", "bug 轉 property test" | Universal properties mined from git fix history |
-| `invariants` | "find all implicit invariants, formally prove them or find counterexamples", "形式化驗證不變量" | Formal proofs, bounded checks, and counterexample hunting |
+- Lock onto **one** hot path, module, or contract (`L1`) before deep repo reads; escalate to `L2` (subsystem) or `L3` (repo-wide) only when explicitly authorized.
+- On broad repo requests (`>50` files / `>10k` LOC), profile or triage first and lock the top 1–2 hotspots driving `>=60%` of the problem.
+- Record baseline failing tests, lints, and type errors up front to judge strictly by **delta**—never drift into fixing unrelated pre-existing issues.
 
-If invoked without an explicit mode, inspect the repository for the highest-leverage bottleneck or risk and run the best-fit mode—or ask one focused question if multiple targets conflict.
+### 2. Delusional Reframe (Break the Local Minimum)
 
-## Mode 1: Make This 100x Faster (`100x`)
+- Explicitly name the **timid incremental trap** (micro-tweaking loops, patching `foo?.bar ?? ""`, wrapping calls in `retry(3)`, copying one literal regression test, or guessing hotspots from code reading).
+- Reframe the goal into an **extreme, first-principles target**—a `10x–100x` metric jump, a `50%` structural cut, zero-tolerance crash/flake elimination, or adversarial falsification—that forces questioning architecture, data structures, boundaries, or state models.
 
-1. **Baseline**: Build a deterministic, repeatable benchmark (fixed seeds/inputs, warmup, p50/p95/p99 latency, throughput, and allocations/memory).
-2. **Profile**: Measure where 90%+ of wall time, CPU, I/O, or memory goes before optimizing.
-3. **Rethink architecture**: Challenge algorithmic complexity, data layout, N+1 queries, I/O roundtrips, serialization overhead, lock contention, batching/streaming boundaries, caching, and runtime boundaries—do not settle for micro-tweaks.
-4. **Equivalence check**: Verify exact or contract-equivalent outputs against a reference oracle and the full test suite after every change.
-5. **Deliver**: Before/after benchmark table (latency, throughput, memory, speedup factor) plus root bottlenecks removed or physical ceiling reached.
+### 3. Lock a 3-Part Hard Oracle (Before Any Edit)
 
-## Mode 2: Delete Half the Codebase Without Breaking Anything (`half`)
+Define and verify all three parts before touching production code (see [references/oracle-design.md](references/oracle-design.md)):
 
-1. **Baseline**: Record build, test, lint, and typecheck status, file count, non-test LOC by module, and public contracts (APIs, CLI flags, schemas, exports).
-2. **Cut structural bloat, not clarity**: Remove dead code, retired feature flags, single-use speculative abstractions, pass-through wrappers, duplicate implementations, and custom helpers replaceable by stdlib or existing dependencies.
-3. **Protect contracts and tests**: Never count deleting tests, assertions, types, or invariant comments toward reduction; preserve readable, idiomatic code.
-4. **Verify incrementally**: Cut in small, cohesive steps or commits, running full build, typecheck, and test suites after each cut.
-5. **Deliver**: Before/after non-test LOC, file count, dependency diff, preserved contracts, and verified check output.
+- **(a) Objective Automated Metric / Pass-Fail Check**: Anchored on the real user-named entrypoint, build artifact, or executable boundary—never a detached synthetic micro-path.
+- **(b) Preserved Contract**: Snapshotted outputs, ordering, error semantics, side effects, dynamic/CI callers, and auth, tenant, or transaction boundaries.
+- **(c) Explicit Anti-Gaming Rules**: Concrete shortcuts declared invalid for the run.
 
-## Mode 3: Turn Every Bug We've Ever Fixed Into a Property Test (`bug-props`)
+Refuse or narrow purely subjective goals (e.g., *"make this 10x cleaner"*) that cannot be anchored to an objective automated oracle before editing code.
 
-1. **Mine bug history**: Inspect git history (`fix`, `bug`, `regression`, `crash`, `panic`, `race`, `edge`) and linked issues/PRs; cluster fixes by failure class (roundtrip parsing, idempotency, state transitions, monotonicity/ordering, boundary inputs, retries/concurrency, auth/tenant isolation).
-2. **Generalize to properties**: Turn point regression fixes into universal properties using the repo's native library (`fast-check`, `hypothesis`, `proptest`, `quickcheck`, `rapid`, or Go `testing` fuzzing) with deterministic seeds and shrinking.
-3. **Validate detection power**: Confirm each property fails against the buggy behavior (via temporary revert or targeted fault injection where practical) and runs fast in CI.
-4. **Deliver**: Traceability table (`Commit / Bug Class -> Property Invariant -> Test File -> Detection Check -> CI Result`).
+### 4. Hypothesis Card & Single-Bet Revert Loop
 
-## Mode 4: Find All Implicit Invariants — Formally Prove or Find Counterexamples (`invariants`)
+Before each structural bet, emit a 5-line **Hypothesis Card**:
 
-1. **Inventory implicit invariants**: Audit types, assertions, state machines, DB constraints, locks, retry/cache logic, and trust boundaries (conservation laws, uniqueness, valid transitions, monotonicity, bounds/nullability, idempotency, isolation).
-2. **Choose the strongest check per invariant**:
-   - **Formal or static proof**: Type-level encoding, Z3/SMT, TLA+, Lean, Kani/CBMC, Alloy, or exhaustive bounded model checking.
-   - **Counterexample hunting**: Stateful property testing, fuzzing, concurrency interleaving, and adversarial boundary generators.
-3. **Assign an explicit verdict** to every invariant—never hand-wave:
-   - **Proven**: Cite proof/model-check artifact, bounded scope, and explicit assumptions.
-   - **Counterexample found**: Provide minimal failing input/trace, root cause, and concrete fix plus regression check.
-   - **Guarded assumption**: Explain why formal proof is out of scope and add runtime assertions or property checks.
-4. **Deliver**: Invariant ledger (`Invariant | Location | Verdict | Evidence / Scope / Fix`).
-
-## Completion & Reporting
-
-Summarize verified outcomes using this structure (omitting sections that do not apply):
-
-```markdown
-## Done
-<mode run, branch/worktree, and concise verified outcome>
-
-## Verification & Metrics
-- <exact commands run and pass/fail results>
-- <before/after table for 100x or half>
-
-## Ledger / Traceability
-- <bug-to-property table for bug-props, invariant ledger for invariants, or cut log for half>
-
-## Ceilings & Trade-offs
-- <measured architectural/physical floors, explicit assumptions, or actions requiring user approval>
+```text
+Baseline:             <measured entrypoint metric, code-only LOC, or Tier-1 risk>
+Dominant Cause:       <measured phase/bloat/race @ file:line>
+First-Principles Bet: <single algorithmic, architectural, boundary, or type shift>
+Theoretical Floor:    <physical, protocol, or essential domain limit>
+Stop-Loss:            <revert rule and max attempts before ceiling report>
 ```
 
-## Failure modes to avoid
+- Apply **one** structural bet or cohesive cut per step against fast targeted unit/type/contract checks (saving full-suite runs for baseline, milestones, and final exit).
+- If a bet fails the oracle or regresses, **revert immediately** before testing the next idea—never stack unverified rewrites.
+- **Trip Stop-Loss** after **2** broken harness runs or **2** consecutive low-yield bets (`<2x` perf gain or `<15%` safe LOC cut) and jump to Stage 6 to report the measured ceiling.
 
-- Optimizing before profiling or establishing a deterministic baseline.
-- Chasing micro-optimizations when algorithmic complexity or I/O boundaries dominate.
-- Gaming `100x` or `half` by deleting tests, weakening assertions, disabling types, or code-golfing.
-- Editing directly on the default branch instead of isolating bold changes in a branch or worktree.
-- Writing one-off example unit tests and calling them property tests (`bug-props`).
-- Claiming an invariant is "proven" from passing unit tests or code reading alone (`invariants`).
-- Hiding physical ceilings, unverified assumptions, or broken edge cases.
+### 5. Anti-Gaming & Reality Audit
 
-Read [references/modes-playbook.md](references/modes-playbook.md) for language-specific profiling, pruning, property-testing, and formal verification playbooks. Read [references/examples.md](references/examples.md) for good-vs-bad calibration examples across all four modes.
+- **Full delta check**: Re-run full-suite delta verification (`0` new skips, `0` weakened checks, `0` unapproved type suppressions).
+- **Detection-power proof**: Prove newly added properties/checks **fail with a shrunk counterexample** against a temporary revert or scratch mutant—never ship tautologies.
+- **Chesterton's Fence**: Verify reachability beyond static dead-code tools across `.github/`, `Dockerfile*`, configs, scripts, webhooks, and dynamic imports; mark ambiguous items `Uncertain — keep & flag`.
+- **Metric & proof honesty**: Separate cold-start vs steady-state metrics, count code-only LOC (excluding tests/comments/migrations), and separate **`Proven (in code)`** from **`Proven (abstract model only; code binding via <check>)`**.
+
+### 6. Honest Ceiling & Reproducible Deliverable
+
+Leave a single-command reproducible harness/test (pinned seeds, corpus, env notes) and cohesive revertible commits. Deliver a compact PR-ready Scorecard:
+
+```markdown
+## Deliverable Scorecard
+- **Scope**: <L1/L2/L3 target and branch>
+- **Reframed Target**: <extreme target vs timid trap avoided>
+- **Before vs After**: <measured baseline -> verified outcome>
+- **Oracle & Repro Command**: `<exact command>`
+- **Preserved Contracts**: <equivalence checks, boundaries, test/type delta>
+- **Ceiling / Trade-offs**: <physical/essential floor, assumptions, or next step>
+```
+
+## Composability & Restraint
+
+- **With `up-to-you`**: `up-to-you` governs decision autonomy (safe reversible defaults without needless questions); `delusional-prompts` governs the verification contract (oracle-first, anti-gaming, stop-loss). Plain ambiguity delegation never triggers this skill.
+- **With `/swarm`**: Stay single-agent at `L1`. At `L2`/`L3`, use `/swarm` for **Author/Verifier isolation** (verifier freezes the oracle, mutant gate, or reachability audit) or **parallel hypothesis racing** in `workspace:"share"` copies scored on one frozen baseline.
+- **Proactive restraint**: During ordinary tasks, never hijack into an unrequested rewrite—finish cleanly and optionally add a 1-line **10x Opportunity** note proposing a separate `L1` branch.
+
+## References
+
+- [references/oracle-design.md](references/oracle-design.md) — Oracle archetypes, reachability/mutation/proof-cost ladders, and real-world failure traps.
+- [references/examples.md](references/examples.md) — Instantiations of this universal 6-stage engine across classic and novel engineering problems.

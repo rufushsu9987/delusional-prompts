@@ -1,37 +1,36 @@
 # Contributing
 
-Thank you for helping make `delusional-prompts` sharper, bolder, and rigorously verifiable.
+Thank you for helping make `delusional-prompts` sharper, more versatile, and rigorously verifiable.
 
 ## Design principles
 
-A change should preserve these invariants:
+Every contribution should preserve the invariants of the universal 6-stage engine:
 
-1. Automated verification is established before production code changes.
-2. High-leverage goals target structural breakthroughs rather than micro-tweaks.
-3. Metrics are never gamed by deleting tests, weakening assertions or types, or code-golfing readability.
-4. Bold rewrites and large deletions stay isolated on a dedicated branch or worktree.
-5. Architectural or physical ceilings are reported honestly with measured bottlenecks.
-6. Historical bug fixes generalize into failure-class property tests with reproducible shrinking.
-7. Every implicit invariant receives an explicit verdict (`Proven`, `Counterexample found`, or `Guarded assumption`) backed by an artifact, trace, or guarded check.
+1. **Universal loop over hardcoded mode bloat**: Keep `SKILL.md` as a lean, domain-agnostic kernel (`<= 180` lines) encoding the universal reframe-oracle-iterate-audit loop rather than adding rigid mode menus.
+2. **3-Part Hard Oracle before production edits**: Require an objective automated metric/check anchored on the real entrypoint or artifact, an explicit preserved contract, and clear anti-gaming rules *before* touching production code (and narrow or decline purely subjective goals).
+3. **Scoped `L1` isolation & delta safety**: Default to one hot path or module (`L1`), preserve pre-existing dirty WIP, isolate aggressive rewrites in a dedicated branch/worktree, and judge checks by baseline delta.
+4. **Single-bet iteration with revert & stop-loss**: Test one first-principles hypothesis at a time against targeted checks, revert failed bets immediately, and stop honestly after 2 broken harness runs or 2 low-yield bets.
+5. **Zero metric gaming & real-world reality checks**: Never weaken or delete tests, relax types (`any`, ignores), code-golf readability, benchmark toy mocks, skip Chesterton's Fence dynamic/external reachability checks, write tautological property tests, or claim code-level proof from prose or unbacked abstract models.
+6. **Honest ceilings & sharp trigger fences**: Report physical, architectural, or irreducible-complexity floors honestly, and keep clear negative boundaries so routine work stays with specialized skills.
 
 ## Pull requests
 
-- Keep `SKILL.md` focused and strictly below 500 lines.
-- Move detailed language/tool playbooks and calibration examples into `references/`.
-- Add or update a case in `evals/cases.yaml` for behavioral changes.
+- Keep `SKILL.md` focused and strictly **`<= 180` lines**, with `description <= 900` characters and `agents/openai.yaml` `short_description <= 64` characters.
+- Place archetype-specific oracle guidance in [references/oracle-design.md](references/oracle-design.md) and calibration examples in [references/examples.md](references/examples.md).
+- Add or update **both positive and negative evaluation cases** in [evals/cases.yaml](evals/cases.yaml) for any change to routing, guardrails, or engine stages.
 - Run `python3 scripts/check_skill.py` before opening a pull request.
-- Explain which local-minima habit, metric-gaming trap, or verification gap the change addresses.
+- Explain which local-minima trap, metric-gaming loophole, trigger collision, or verification gap the change addresses.
 
 ## Good contributions
 
-- A regression case in `evals/cases.yaml` catching metric gaming (test deletion, weakened assertions, code-golfing, unprofiled premature optimization, or hand-waved proofs).
-- Stronger language- or tool-specific guidance in `references/modes-playbook.md` (profiling, AST/dead-code pruning, property-testing libraries, SMT/bounded model checking).
-- Concrete good-vs-bad calibration examples in `references/examples.md`.
-- Better English or Traditional Chinese trigger phrases and workflow clarity.
+- **Positive & negative trigger evals** in `evals/cases.yaml` testing natural EN/zh-TW auto-triggering (without naming `$delusional-prompts`) alongside negative fences against routine bug fixes, readability refactors, browser CWV audits, and plain delegation.
+- **Harder oracle & reality-check recipes** in `references/oracle-design.md` (e.g., phase-attributed cold/warm benchmarks, Chesterton's Fence reachability patterns, mutation/revert detection checks, native-first invariant proof ladders, deterministic fault injection, or flake-free CI loops).
+- **Universal-loop calibration examples** in `references/examples.md` demonstrating `Problem -> Timid Trap -> Delusional Reframe -> Locked 3-Part Oracle -> Verified Win vs Gaming Failure`.
+- **Anti-gaming & stop-loss regression cases** in `evals/cases.yaml`.
 
 ## Out of scope
 
-- Instructions that weaken tests, skip verification, or fabricate benchmark improvements.
-- Instructions that bypass tool permissions, branch isolation, or user authorization for destructive or external actions.
-- Hidden external downloads, telemetry, or credential access.
-- Large scripts or third-party dependencies that are unnecessary for validating this skill.
+- Expanding `SKILL.md` with hardcoded per-domain mode recipes that belong in `references/oracle-design.md` or custom quantifiable targets.
+- Purely subjective goals lacking an objective, ungameable automated oracle.
+- Instructions that weaken tests, disable type checks, fabricate benchmark wins, bypass branch/WIP isolation, or skip user authorization for destructive or external actions.
+- Hidden external downloads, telemetry, credential access, or third-party dependencies in `scripts/check_skill.py`.

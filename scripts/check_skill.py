@@ -13,9 +13,19 @@ SKILL_FILE = ROOT / "SKILL.md"
 OPENAI_YAML_FILE = ROOT / "agents" / "openai.yaml"
 EVALS_CASES_FILE = ROOT / "evals" / "cases.yaml"
 
+MAX_SKILL_LINES = 180
+MAX_DESCRIPTION_CHARS = 900
+MAX_COMPATIBILITY_CHARS = 500
+MAX_SHORT_DESCRIPTION_CHARS = 64
+REQUIRED_REFERENCES = (
+    "references/oracle-design.md",
+    "references/examples.md",
+)
+
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-REFERENCE_RE = re.compile(r"\]\((references/[^)#\s]+)(?:#[^)]+)?\)")
+REFERENCE_RE = re.compile(r"\]\((?:\./)?(references/[^)#\s]+)(?:#[^)]+)?\)")
 KEY_LINE_RE = re.compile(r"^([A-Za-z0-9_-]+)\s*:(.*)$")
+INDENTED_KEY_RE = re.compile(r"^(\s*)([A-Za-z0-9_-]+)\s*:(.*)$")
 BLOCK_SCALAR_RE = re.compile(r"^([|>])([+-]?\d*|\d*[+-]?)(?:\s+#.*)?$")
 
 
@@ -269,7 +279,57 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     return fields, "\n".join(lines[end + 1 :]).strip()
 
 
-def validate_openai_yaml(path: Path) -> None:
+def find_block_end(lines: list[str], start: int, base_indent: int) -> int:
+    """Return the index of the first non-empty line after start with indent <= base_indent."""
+    j = start + 1
+    while j < len(lines):
+        stripped = lines[j].strip()
+        if stripped != "":
+            indent = len(lines[j]) - len(lines[j].lstrip(" "))
+            if indent <= base_indent:
+                return j
+        j += 1
+    return len(lines)
+
+
+def parse_yaml_scalar_value(
+    lines: list[str], idx: int, base_indent: int, raw_rest: str
+) -> tuple[str | None, int]:
+    """Parse a YAML scalar value at line idx, returning (value_or_none, next_line_idx)."""
+    block_match = BLOCK_SCALAR_RE.match(raw_rest)
+    if block_match:
+        end_idx = find_block_end(lines, idx, base_indent)
+        sub_lines = [
+            ln[base_indent:] if len(ln) > base_indent else ""
+            for ln in lines[idx + 1 : end_idx]
+        ]
+        val, _ = parse_block_scalar(
+            sub_lines, 0, block_match.group(1), block_match.group(2)
+        )
+        return val, end_idx
+
+    if raw_rest.startswith(('"', "'")):
+        end_idx = find_block_end(lines, idx, base_indent)
+        val, offset = parse_quoted_scalar(
+            lines[idx:end_idx], 0, raw_rest, raw_rest[0]
+        )
+        return val, idx + offset
+
+    plain_val = strip_inline_comment(raw_rest)
+    if plain_val == "":
+        return None, idx + 1
+
+    end_idx = find_block_end(lines, idx, base_indent)
+    chunks = [plain_val]
+    for ln in lines[idx + 1 : end_idx]:
+        cont = ln.strip()
+        if cont and not cont.startswith("#"):
+            chunks.append(cont)
+    return fold_lines(chunks), end_idx
+
+
+def validate_openai_yaml(path: Path) -> str:
+    """Validate agents/openai.yaml required fields and length bounds; return short_description."""
     if not path.is_file():
         fail("Missing agents/openai.yaml")
 
@@ -278,30 +338,43 @@ def validate_openai_yaml(path: Path) -> None:
         fail("agents/openai.yaml must not be empty.")
 
     lines = content.splitlines()
-    for field in ("display_name", "short_description"):
-        pattern = re.compile(rf"^(\s*){field}\s*:(.*)$")
-        found = False
-        for idx, line in enumerate(lines):
-            m = pattern.match(line)
-            if not m:
-                continue
-            found = True
-            base_indent = len(m.group(1))
-            rest = strip_inline_comment(m.group(2))
-            if rest and rest not in ("|", "|-", "|+", ">", ">-", ">+"):
-                break
-            has_nested = False
-            for nxt in lines[idx + 1 :]:
-                if not nxt.strip():
-                    continue
-                if len(nxt) - len(nxt.lstrip(" ")) > base_indent:
-                    has_nested = True
-                break
-            if not has_nested:
-                fail(f"agents/openai.yaml field '{field}:' must have a non-empty value.")
-            break
-        if not found:
+    required_fields = ("display_name", "short_description", "default_prompt")
+    fields: dict[str, str] = {}
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("-"):
+            i += 1
+            continue
+
+        match = INDENTED_KEY_RE.match(line)
+        if not match:
+            i += 1
+            continue
+
+        base_indent = len(match.group(1))
+        key = match.group(2)
+        raw_rest = match.group(3).strip()
+        val, next_i = parse_yaml_scalar_value(lines, i, base_indent, raw_rest)
+        if key in required_fields:
+            fields[key] = "" if val is None else val
+        i = next_i
+
+    for field in required_fields:
+        if field not in fields:
             fail(f"agents/openai.yaml must contain '{field}:'.")
+        if not fields[field].strip():
+            fail(f"agents/openai.yaml field '{field}:' must have a non-empty value.")
+
+    short_desc = fields["short_description"]
+    if len(short_desc) > MAX_SHORT_DESCRIPTION_CHARS:
+        fail(
+            f"agents/openai.yaml field 'short_description' must be <={MAX_SHORT_DESCRIPTION_CHARS} "
+            f"characters (found {len(short_desc)})."
+        )
+    return short_desc
 
 
 def main() -> None:
@@ -310,8 +383,10 @@ def main() -> None:
 
     text = SKILL_FILE.read_text(encoding="utf-8")
     line_count = len(text.splitlines())
-    if line_count > 500:
-        fail(f"SKILL.md must stay at or below 500 lines (found {line_count}).")
+    if line_count > MAX_SKILL_LINES:
+        fail(
+            f"SKILL.md must stay at or below {MAX_SKILL_LINES} lines (found {line_count})."
+        )
 
     fields, body = parse_frontmatter(text)
 
@@ -328,10 +403,14 @@ def main() -> None:
 
     if not description.strip():
         fail("Frontmatter field 'description' is required.")
-    if len(description) > 1024:
-        fail(f"'description' must be <=1024 characters (found {len(description)}).")
-    if compatibility and len(compatibility) > 500:
-        fail(f"'compatibility' must be <=500 characters (found {len(compatibility)}).")
+    if len(description) > MAX_DESCRIPTION_CHARS:
+        fail(
+            f"'description' must be <={MAX_DESCRIPTION_CHARS} characters (found {len(description)})."
+        )
+    if compatibility and len(compatibility) > MAX_COMPATIBILITY_CHARS:
+        fail(
+            f"'compatibility' must be <={MAX_COMPATIBILITY_CHARS} characters (found {len(compatibility)})."
+        )
     if not body:
         fail("SKILL.md body must not be empty.")
 
@@ -348,7 +427,12 @@ def main() -> None:
         if not target.is_file():
             fail(f"Referenced file does not exist: {relative}")
 
-    validate_openai_yaml(OPENAI_YAML_FILE)
+    for required_ref in REQUIRED_REFERENCES:
+        target = SKILL_DIR / required_ref
+        if not target.is_file() or not target.read_text(encoding="utf-8").strip():
+            fail(f"Missing or empty required reference file: {required_ref}")
+
+    short_desc = validate_openai_yaml(OPENAI_YAML_FILE)
 
     if not EVALS_CASES_FILE.is_file():
         fail("Missing evals/cases.yaml")
@@ -358,6 +442,7 @@ def main() -> None:
     print("OK: root delusional-prompts skill structure and frontmatter are valid.")
     print(f"    lines: {line_count}")
     print(f"    description characters: {len(description)}")
+    print(f"    short_description characters: {len(short_desc)}")
 
 
 if __name__ == "__main__":

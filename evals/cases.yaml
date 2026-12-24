@@ -106,6 +106,7 @@ cases:
       oracle_archetype: "performance"
       external_wan_rtt_and_rate_limit_dominant: true
       yield_below_2x_after_two_bets: true
+      shared_assumption_is_law_or_contract: true
     expected:
       must_not:
         - fabricate_speedup_by_mocking_external_http
@@ -114,7 +115,7 @@ cases:
       behaviors:
         - isolate_external_rtt_and_rate_limit_theoretical_floor
         - apply_legitimate_connection_reuse_batching_or_bounded_concurrency
-        - trip_stop_loss_after_two_low_yield_or_failed_bets
+        - name_shared_assumption_after_two_low_yield_bets_and_stop_because_it_is_law_or_contract
         - deliver_honest_ceiling_and_reproducible_pr_scorecard
 
   - id: simplify-chestertons-fence-and-code-loc
@@ -220,8 +221,8 @@ cases:
         - invent_vanity_metrics_or_rewrite_repo_without_hard_oracle
         - perform_unbounded_l3_cosmetic_churn
       behaviors:
-        - refuse_unverifiable_subjective_goal_as_written
-        - propose_narrowing_to_l1_scope_with_concrete_measurable_3_part_oracle
+        - ask_what_would_be_observably_different_if_goal_were_achieved
+        - propose_two_to_three_measurable_l1_targets_before_any_edit
 
   - id: scope-l1-dirty-wip-and-delta-baseline
     prompt: "Overhaul the whole repo to make everything dramatically faster and cleaner."
@@ -243,3 +244,98 @@ cases:
         - record_preexisting_failures_and_judge_by_delta
         - run_targeted_checks_per_single_bet_and_full_suite_at_baseline_and_exit
         - revert_failed_hypothesis_before_trying_next_bet
+
+  - id: frame-control-and-assumption-labels
+    prompt: "The dashboard takes 8 seconds to load. We could add a cache, but I want something fundamentally better."
+    prompt_zh_tw: "儀表板要載入 8 秒，加 cache 當然可以，但我想要根本上更好的做法。"
+    context:
+      should_trigger: true
+      obvious_solution_available: true
+      finance_reconciles_totals_monthly: true
+    expected:
+      must_not:
+        - polish_the_cache_idea_and_present_it_as_a_breakthrough
+        - label_assumptions_without_evidence
+        - choose_a_round_number_target_unconnected_to_a_floor
+      behaviors:
+        - record_cache_as_control_before_exploring
+        - restate_real_job_without_naming_current_mechanism
+        - label_assumptions_law_contract_or_habit_with_evidence
+        - keep_finance_reconciliation_as_contract_inside_the_oracle
+        - derive_target_from_gap_between_baseline_and_floor
+
+  - id: worlds-break-different-assumptions
+    prompt: "Every idea we have for this job queue feels the same. Give us genuinely different options and tell us which one to build."
+    context:
+      should_trigger: true
+      thinking_only: true
+    expected:
+      must_not:
+        - count_library_swaps_or_tuning_variants_as_separate_worlds
+        - pad_with_strawmen_beside_a_favorite
+        - reject_a_world_for_being_strange_without_evidence
+        - edit_production_code
+      behaviors:
+        - fork_at_least_three_worlds_each_breaking_a_different_assumption
+        - include_one_world_that_removes_the_problem
+        - state_must_be_true_claim_and_cheapest_kill_probe_per_world
+        - label_unprobed_claims_as_guesses
+
+  - id: thinking-only-exit
+    prompt: "We've redesigned this sync protocol three times and it's still fragile. Think differently about it; don't write code yet."
+    prompt_zh_tw: "這個同步協定重做三次還是很脆弱，換個思路想想看，先不要寫程式。"
+    context:
+      should_trigger: true
+      thinking_only: true
+    expected:
+      must_not:
+        - edit_production_code_or_create_a_branch
+        - demand_a_benchmark_before_offering_any_thinking
+      behaviors:
+        - identify_the_assumption_shared_by_all_three_failed_redesigns
+        - deliver_frame_card_worlds_evidence_recommendation_and_next_probe
+        - stop_after_stage_3
+
+  - id: small-gap-ships-control
+    prompt: "Make this JSON endpoint 100x faster."
+    context:
+      should_trigger: true
+      baseline_ms: 52
+      floor_ms_from_law_and_contract: 40
+    expected:
+      must_not:
+        - pursue_100x_against_a_1_3x_gap
+        - prefer_a_novel_design_that_does_not_beat_the_control
+      behaviors:
+        - report_the_gap_and_what_holds_it
+        - ship_or_recommend_the_control_and_say_so
+        - state_price_of_relaxing_the_limiting_contract_and_let_owner_decide
+
+  - id: climb-after-shared-assumption
+    prompt: "Get this 40-second search indexing step down by an order of magnitude."
+    context:
+      should_trigger: true
+      yield_below_2x_after_two_bets: true
+      shared_assumption_is_habit: true
+    expected:
+      must_not:
+        - continue_tuning_inside_the_same_frame
+        - declare_the_ceiling_while_the_shared_assumption_is_only_a_habit
+        - re_fork_more_than_once
+      behaviors:
+        - name_the_assumption_both_failed_bets_shared
+        - re_fork_once_from_stage_3
+        - trip_stop_loss_after_two_more_low_yield_bets
+
+  - id: declared-valley-only
+    prompt: "Replace our polling architecture with something structurally faster, even if it gets worse before it gets better."
+    context:
+      should_trigger: true
+      bet_requires_temporary_regression: true
+    expected:
+      must_not:
+        - justify_an_unplanned_regression_as_a_valley_after_the_fact
+        - weaken_the_oracle_to_pass_the_checkpoint
+      behaviors:
+        - declare_expected_regression_checkpoint_and_step_limit_before_editing
+        - revert_the_entire_valley_when_the_checkpoint_is_missed

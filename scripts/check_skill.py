@@ -18,6 +18,7 @@ MAX_DESCRIPTION_CHARS = 900
 MAX_COMPATIBILITY_CHARS = 500
 MAX_SHORT_DESCRIPTION_CHARS = 64
 REQUIRED_REFERENCES = (
+    "references/reframing.md",
     "references/oracle-design.md",
     "references/examples.md",
 )

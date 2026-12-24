@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-24
+
+The v0.2 engine asked for a bold reframe but gave no method for finding one, and several of its rules worked against it. This release makes reframing a procedure and keeps the verification discipline.
+
+### Added
+
+- **Frame Card** (Stage 2): quarantines the default answer as a `Control`, restates the real job, labels each assumption `LAW` / `CONTRACT` / `HABIT` with evidence, and derives ambition from the gap to the real floor.
+- **Rival worlds** (Stage 3): at least 3 approaches that each break a different assumption, eliminated by cheap probes rather than by taste.
+- **Thinking-only exit**: requests for direction or a design decision end after Stage 3 with no code edits.
+- `references/reframing.md`: assumption-hunting questions, forking operators, distinctness checks, kill probes, fake-breakthrough traps, and a worked example.
+- Triggers for being stuck or wanting a different approach, plus eval cases for the new behavior.
+
+### Changed
+
+- **Scope**: "think wide, edit narrow". `L1` now limits edits, not which assumptions may be questioned.
+- **Stop-loss**: 2 low-yield bets now trigger one re-fork from the assumption they shared; 2 more end the run. 2 broken harness runs still stop it.
+- **Revert rule**: a bet may regress temporarily only as a valley declared in advance with a checkpoint and step limit.
+- **Subjective goals** are translated into measurable targets before any edit.
+- **Scorecard** now reports the broken assumption, the killed worlds, and the price of relaxing a limiting contract.
+
 ## [0.2.0] - 2026-11-30
 
 ### Changed

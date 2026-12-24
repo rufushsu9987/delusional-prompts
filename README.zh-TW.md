@@ -2,50 +2,49 @@
 
 > **你的 prompt 應該帶點「異想天開」的野心。**
 
-`delusional-prompts` 是一個以 Agent Skill 形式封裝的**通用高上限工程引擎（Universal High-Ceiling Engineering Engine）**，專為打破保守局部最佳解（local minima）而設計，讓 Agent 在不可作弊的自動化驗證迴圈護航下，執行一般保守 prompt 不敢觸碰的數量級工程突破。
+`delusional-prompts` 是一個 Agent Skill，先讓 Agent **跳脫預設思維**，再要求它**拿出證明**。它會找出「理所當然的答案」背後的假設，建構出這些假設不成立的競爭方案，最後用不可作弊的驗證迴圈檢驗存活下來的那一個。
 
 [English README](README.md)
 
-## v0.2 核心哲學
+## v0.3 核心哲學
 
-Lauren Tan（`@poteto`）廣為流傳的四個經典 prompt（*加速 100 倍*、*安全砍半程式碼*、*把修過的 bug 轉成 property test*、*形式化證明隱含不變量*），其實**只是同一套通用工程迴圈的四個代表性案例**，而不是封閉的四種固定選單：
+Agent 的第一個想法是最常見的答案，不是最好的答案。叫它「大膽一點」，只會得到同一個點子的加大音量版。Lauren Tan（`@poteto`）廣為流傳的四個 prompt（*加速 100 倍*、*安全砍半程式碼*、*把修過的 bug 轉成 property test*、*形式化證明隱含不變量*）之所以有效，是因為每一個都讓某個預設假設站不住腳。這個 skill 把這種效果變成可重複的程序：
 
-1. **跳脫保守局部最佳解重新框定目標（Reframe）** — 溫和的 prompt 只會讓 Agent 沿著既有抽象層小修小補；把目標拉高到第一性原理的極限突破，才被迫重新檢視演算法複雜度、系統架構、信任邊界與失敗模型。
-2. **動手前先鎖定不可作弊的三件式驗證 Oracle** — 沒有驗證護欄的狂想只會帶來魯莽重寫；把大膽目標與快速、客觀的硬性 Oracle（`可量測指標／檢查 + 不可破壞的契約 + 明確反作弊規則`）綁定，才能安全打破局部最佳解。
-3. **一次一個第一性原理押注，搭配即時回退與停損** — 預設鎖定單一 `L1` 範圍，先寫下簡潔的 Baseline + 假設卡（Hypothesis Card），每次只做一項結構性押注、失敗立即回退，並在收益遞減或驗證受阻時果斷停損。
-4. **誠實報告實測數據或真實天花板** — 完成前執行反作弊與現實稽核，最後交付可重現的 **PR 計分卡（PR Scorecard）**，清楚交代實測成果或量測到的架構／物理／領域下限。
+1. **隔離預設答案** — 先寫下最直覺的解法，當作「對照組（Control）」。其他方案必須贏過它。
+2. **分清定律與習慣** — 每個假設都標成 `LAW`（定律）、`CONTRACT`（契約）或 `HABIT`（習慣）。突破來自刪掉習慣；野心的大小來自與真實下限的實測差距，不是隨口喊的整數。
+3. **分岔出不同世界，再用證據淘汰** — 至少建構 3 個方案，各自打破*不同*的假設，再用最便宜的方式嘗試推翻。「看起來很怪」不是淘汰的理由，數據才是。
+4. **證明存活者** — 動手前鎖定三件式 Oracle，一次一個押注；卡住時去質疑失敗押注共享的假設，而不是更用力地微調。
 
-| | 保守漸進式 Prompt | `delusional-prompts`（v0.2 通用引擎） |
+| | 保守漸進式 Prompt | `delusional-prompts`（v0.3） |
 |---|---|---|
-| 主要目標 | 在既有架構層內做安全小修補 | 以第一性原理突破局部最佳解 |
-| 預設爆炸半徑 | 範圍模糊或一次改全專案 | 預設鎖定單一 `L1` 熱路徑／模組（`L2`/`L3` 需明確授權） |
-| 驗證時機 | 修改後才補跑或臨時檢查 | 修改程式碼**之前**先鎖定 **3-Part Hard Oracle** |
-| 疊代紀律 | 同時改多個檔案、靠猜測調整 | 每次只押注一張假設卡，失敗即刻回退並設兩次停損 |
-| 品質與反作弊 | 容易被刪測試、toy benchmark 騙過 | 現實稽核：真實入口實測、Chesterton's Fence、mutant 驗證 |
-| 遇到極限時 | 默默停在微幅改善 | 誠實分析瓶頸並交付可重現的 **PR 計分卡** |
+| 第一個想法 | 直接變成計畫 | 變成必須被打敗的對照組 |
+| 限制條件 | 照單全收 | 附證據標成 `LAW` / `CONTRACT` / `HABIT` |
+| 野心大小 | 保守，或隨口喊「10 倍」 | 由與真實下限的差距推導 |
+| 替代方案 | 同一個點子的變體 | 3 個以上，各自打破不同假設 |
+| 卡住時 | 更用力微調，或放棄 | 往上爬一次：打破失敗押注共享的假設 |
+| 爆炸半徑 | 範圍模糊 | 想得寬、改得窄（預設 `L1`） |
+| 驗證時機 | 修改後才補 | 修改**之前**鎖定 **3-Part Hard Oracle** |
+| 收尾 | 默默停在微幅改善 | 計分卡寫明剩餘差距，以及是什麼擋住了它 |
 
-## 六階段通用引擎運作流程
+## 六階段引擎運作流程
 
 ```mermaid
 flowchart LR
-    A["1. 鎖定範圍 L1"] --> B["2. 破框重訂目標"]
-    B --> C["3. 鎖定三件式硬性 Oracle"]
-    C --> D["4. 單點押注與回退迴圈"]
-    D -->|未達標或仍有空間| D
-    D -->|達標或觸發停損| E["5. 反作弊現實稽核"]
-    E --> F["6. PR 計分卡／誠實上限"]
+    A["1. 錨定現實"] --> B["2. 揭露框架"]
+    B --> C["3. 分岔與淘汰"]
+    C -->|只要思考| T["方向＋證據"]
+    C --> D["4. 硬性 Oracle"]
+    D --> E["5. 押注／回退"]
+    E -->|連 2 次低收益：往上爬一次| C
+    E -->|達標或停損| F["6. 稽核與誠實上限"]
 ```
 
-1. **鎖定範圍 `L1`（Anchor Reality）** — 預設只針對單一熱路徑、模組或契約（`L1`）；除非明確授權，才擴大至子系統（`L2`）或全專案（`L3`）。動手前先檢查 `git status`、妥善保留未提交的髒工作區（dirty WIP）、優先在獨立 branch 或 worktree 隔離改動，並記錄既有失敗項目以「變化量（delta）」判斷勝負。
-2. **破框重訂目標（Delusional Reframe）** — 先點出「保守微調陷阱」，再把需求重新框定成靠小修小補絕對做不到的高上限目標（如 10x–100x 延遲／CI 加速、50% 結構精簡、零容錯／編譯期防呆，或對抗式反例獵殺）。
-3. **鎖定三件式硬性 Oracle（動手修改前）** — 明確鎖定：
-   - **(a) 客觀自動化指標／檢查**：綁定在真實系統入口或最終產物；
-   - **(b) 保留契約**：輸出格式、排序、錯誤語意、副作用、動態呼叫端、權限／租戶／交易邊界；
-   - **(c) 明確反作弊規則**：禁止刪減或放寬測試、停用型別檢查、用假 mock 充數或 code-golfing。
-   無法轉化為客觀 Oracle 的純主觀目標，會縮小成可量化子目標或誠實婉拒。
-4. **單點押注與回退迴圈（Single-Bet Loop & Revert）** — 先寫出 5 行**假設卡**（`基準數據 | 主要瓶頸 @ file:line | 第一性原理押注 | 理論下限 | 停損條件`），每次只測試**一項**結構性押注並跑快速針對性驗證；若失敗或退步立即回退，若驗證環境連敗 2 次或連 2 次押注收益過低即觸發**停損（Stop-Loss）**。
-5. **反作弊現實稽核（Anti-Gaming Audit）** — 跑完整前後 delta 驗證與現實檢查：效能優化必須拆開冷啟動與穩態並標註各階段耗時（`cold_start / io / serialize / cpu / alloc`）；刪程式碼前必須跨 `.github/`、Docker/k8s/cron、腳本與動態 import 做 Chesterton's Fence 可達性檢查；property test 必須先確認在人為還原或注入錯誤時真的抓得到反例；不變量證明須區分「程式碼級證明（`Proven in code`）」與「抽象模型證明（`Proven abstract model only`）」。
-6. **PR 計分卡／誠實上限（PR Scorecard / Honest Ceiling）** — 交付精簡、可直接貼上 PR 的計分卡（`影響範圍`、`重訂目標`、`前後對比`、`Oracle 與重現指令`、`保留契約`、`實測上限與權衡`）。
+1. **錨定現實** — 量測真實入口、保留未提交的改動，並記錄既有失敗，之後只以變化量（delta）判斷。
+2. **揭露框架** — 填寫**框架卡（Frame Card）**：`對照組 | 真正的任務 | 假設清單 | 下限與差距`。
+3. **分岔出競爭方案，再淘汰** — 每個方案都要寫明打破什麼假設、什麼必須為真，以及最便宜的推翻方式。如果你只要方向，流程到此結束，不改任何程式碼。
+4. **三件式硬性 Oracle（動手修改前）** — 鎖定真實入口上的客觀檢查、必須保留的契約，以及明確的反作弊規則。主觀目標會先轉譯成可量測的目標。
+5. **押注、回退或往上爬** — 一次一張**假設卡**、一項結構性押注。只有事先宣告並設好檢查點的「低谷（valley）」才允許暫時退步。連續 2 次低收益時，從它們共享的假設重新分岔一次。
+6. **稽核與誠實上限** — 檢查是否作弊、確認新測試真的會失敗、刪除前驗證可達性，最後交付**計分卡**；若天花板由某個契約造成，也會寫出放寬它能換到什麼。
 
 ## 代表性實例對照
 
@@ -66,7 +65,7 @@ flowchart LR
 
 ### 不必記住咒語，自然描述即可觸發
 
-你**不需要**特地輸入 `$delusional-prompts` 或背誦特定關鍵字（當然明確指名也完全有效）。無論是英文或繁體中文，只要自然提出數量級加速、大規模安全瘦身、把過去錯誤轉成 property test、消滅測試閃斷、強化崩潰與重試冪等性、在編譯期消除非法狀態、證明系統不變量，或其他具明確量化指標的高野心工程目標，系統都會自動匹配並啟動此引擎。
+你**不需要**特地輸入 `$delusional-prompts` 或背誦特定關鍵字（當然明確指名也完全有效）。無論是英文或繁體中文，只要自然提出數量級加速、大規模安全瘦身、把過去錯誤轉成 property test、消滅測試閃斷、強化崩潰與重試冪等性、在編譯期消除非法狀態、證明系統不變量，或其他具明確量化指標的高野心工程目標，系統都會自動匹配並啟動此引擎。卡關、或想要一個根本不同的做法時也會觸發；如果你只要方向，它會停在思考階段，不改任何程式碼。
 
 ### 負向邊界（什麼時候不會介入）
 
@@ -83,10 +82,11 @@ flowchart LR
 
 ## 與其他工作流組合使用
 
-- **搭配 `up-to-you`**：職責清楚正交——`up-to-you` 負責**決策授權原則**（自行拍板 `L1` 範圍、branch 名稱、原生驗證工具，並將關鍵選擇寫進 `## Decisions made`），`delusional-prompts` 負責**工程驗證契約**（Oracle 先行、反作弊、停損機制與授權高風險閘門）。單純說「你決定 / up to you」絕不會誤觸發 `delusional-prompts`。
-- **搭配 `/swarm`**：在 `L1` 範圍維持單一 Agent 以節省 token；擴大到 `L2`/`L3` 時可配合 `/swarm` 發揮兩種高槓桿模式：
+- **搭配 `up-to-you`**：職責清楚正交——`up-to-you` 負責**決策授權原則**（自行拍板 `L1` 範圍、branch 名稱、原生驗證工具，並將關鍵選擇寫進 `## Decisions made`），`delusional-prompts` 負責**破框與驗證契約**（假設盤點、Oracle 先行、反作弊、停損機制與授權高風險閘門）。單純說「你決定 / up to you」絕不會誤觸發 `delusional-prompts`。
+- **搭配 `/swarm`**：在 `L1` 範圍維持單一 Agent 以節省 token；擴大到 `L2`/`L3` 時可配合 `/swarm` 發揮三種高槓桿模式：
   1. **作者／驗證者隔離（Author / Verifier Isolation）** — 由獨立的 verifier 鎖定並看守等價性 Oracle、可達性檢查或反例 fuzz，避免作者自行放寬驗證。
-  2. **平行假設競速／分片挖掘（Parallel Racing / Sharding）** — 在 `workspace: "share"` worktree 中同時測試多個第一性原理方案並以同一份凍結基準評分，或平行處理多類 bug／不變量邊界。
+  2. **隔離式分岔（Isolated World Forking）** — 讓看不到預設答案、也看不到彼此的 Agent 各自提出方案，避免全部收斂到同一個點子。
+  3. **平行假設競速／分片挖掘（Parallel Racing / Sharding）** — 在 `workspace: "share"` worktree 中同時測試多個第一性原理方案並以同一份凍結基準評分，或平行處理多類 bug／不變量邊界。
 
 ## 使用範例
 
@@ -94,6 +94,10 @@ flowchart LR
 
 ```text
 我們的發票匯出 API 目前 p95 要 12 秒。請從第一性原理重設計瓶頸讓它加速 100 倍——先對真實入口做 profiling、確保輸出與副作用完全等價，並給出前後數據或實測物理下限。
+```
+
+```text
+這個同步機制我們調了三次還是很脆弱。換個思路：我們到底被哪些假設困住？拿掉它們之後設計會長怎樣？先不要寫程式。
 ```
 
 ```text
@@ -121,7 +125,7 @@ Use $delusional-prompts to shrink our production Docker image below 80 MB while 
 - **先驗證，再動手**：在改動任何正式程式碼前，先鎖定可重現的三件式硬性 Oracle（客觀指標、保留契約、反作弊規則）。
 - **安全隔離並保護未提交改動**：預設鎖定 `L1` 範圍，開 branch/worktree 前先檢查 `git status` 保留既有 dirty WIP，並以基準 delta 評量結果。
 - **絕不操弄指標**：禁止刪測試或弱化斷言、禁止加 `any`／`@ts-ignore`／`# type: ignore`、禁用 toy mock 假造加速、不可略過 Chesterton's Fence 可達性確認、禁止空洞恆真 property test 與 code-golfing。
-- **果斷停損並誠實回報上限**：驗證環境連敗或連續押注低收益時觸發停損，碰觸物理、I/O 或必要領域複雜度下限時如實呈現瓶頸。
+- **先往上爬一次，再誠實停手**：連續 2 次低收益時，從它們共享的假設重新分岔一次；驗證環境連敗 2 次，或重新分岔後又連 2 次低收益，就停損，碰觸物理、I/O 或必要領域複雜度下限時如實呈現瓶頸。
 - **守住授權邊界**：遇到未授權的不可逆資料刪除、drop schema、破壞公開契約、外部發布或憑證／正式環境副作用時，先停下來請示。
 
 ## 安裝
@@ -217,6 +221,7 @@ SKILL.md
 agents/
 └── openai.yaml
 references/
+├── reframing.md
 ├── oracle-design.md
 └── examples.md
 evals/
@@ -226,7 +231,7 @@ scripts/
 └── check_skill.py
 ```
 
-根目錄的 `SKILL.md` 是精簡的通用核心引擎（`<= 180` 行）。各類問題的不可作弊 Oracle 設計手冊放在 [references/oracle-design.md](references/oracle-design.md)，正反對照代表案例放在 [references/examples.md](references/examples.md)，皆由 Agent 按需讀取。
+根目錄的 `SKILL.md` 是精簡的通用核心引擎（`<= 180` 行）。找出並打破假設的技巧放在 [references/reframing.md](references/reframing.md)，各類問題的不可作弊 Oracle 設計手冊放在 [references/oracle-design.md](references/oracle-design.md)，正反對照代表案例放在 [references/examples.md](references/examples.md)，皆由 Agent 按需讀取。
 
 ## 驗證
 
@@ -236,9 +241,9 @@ scripts/
 python3 scripts/check_skill.py
 ```
 
-`check_skill.py` 會檢查 `SKILL.md` 行數上限（`<= 180`）、`description` 字數上限（`<= 900`）、`agents/openai.yaml` 欄位（含 `short_description <= 64` 字元）、`references/oracle-design.md` 與 `references/examples.md` 存在且連結有效，以及 `evals/cases.yaml` 非空。
+`check_skill.py` 會檢查 `SKILL.md` 行數上限（`<= 180`）、`description` 字數上限（`<= 900`）、`agents/openai.yaml` 欄位（含 `short_description <= 64` 字元）、`references/reframing.md`、`references/oracle-design.md` 與 `references/examples.md` 存在且連結有效，以及 `evals/cases.yaml` 非空。
 
-GitHub Actions 會執行 Skills CLI discovery，並分別測試 project scope 與 global scope 的 Codex 安裝（驗證 `references/oracle-design.md` 與 `references/examples.md`）。Global 測試會明確驗證 `$HOME/.agents/skills`，並拒絕舊的 `$HOME/.codex/skills` 路徑。
+GitHub Actions 會執行 Skills CLI discovery，並分別測試 project scope 與 global scope 的 Codex 安裝（驗證 `references/reframing.md`、`references/oracle-design.md` 與 `references/examples.md`）。Global 測試會明確驗證 `$HOME/.agents/skills`，並拒絕舊的 `$HOME/.codex/skills` 路徑。
 
 ## 貢獻
 

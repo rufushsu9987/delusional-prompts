@@ -2,50 +2,49 @@
 
 > **Your prompts should feel a little delusional.**
 
-`delusional-prompts` is a **Universal High-Ceiling Engineering Engine** packaged as an Agent Skill—designed to escape conservative local-minima patches and drive order-of-magnitude breakthroughs backed by ungameable, automated verification loops.
+`delusional-prompts` is an Agent Skill that gets an agent **out of its default thinking** and then makes it **prove the result**. It finds the assumptions behind the obvious answer, builds rival approaches where those assumptions are false, and holds the survivor to an ungameable verification loop.
 
 [繁體中文說明](README.zh-TW.md)
 
-## v0.2 Philosophy
+## v0.3 Philosophy
 
-Lauren Tan (`@poteto`)'s famous four prompts (*100x faster*, *delete half the codebase*, *bug history to property tests*, *formally prove invariants*) are **illustrative instantiations of one universal engineering loop**, not a closed menu of four magic spells:
+An agent's first idea is the most common answer, not the best one. Asking it to "be bold" only produces a louder version of the same idea. Lauren Tan (`@poteto`)'s famous four prompts (*100x faster*, *delete half the codebase*, *bug history to property tests*, *formally prove invariants*) work because each makes a default assumption untenable. This skill turns that effect into a repeatable procedure:
 
-1. **Reframe past conservative local minima** — Ordinary prompts invite timid micro-edits around existing layers. Setting an extreme, first-principles target forces the agent to challenge algorithmic complexity, architecture, boundaries, and failure models.
-2. **Lock an ungameable 3-part verification oracle before editing** — Outrageous goals without verification produce reckless rewrites; outrageous goals paired with a fast, hard oracle (`objective metric/check + preserved contract + anti-gaming rules`) break local minima safely.
-3. **Test one first-principles bet at a time with revert + stop-loss** — Isolate work on a scoped `L1` target, record a compact Baseline + Hypothesis Card, run one structural bet per verification step, revert failed bets immediately, and enforce a hard stop-loss on diminishing returns.
-4. **Report honest metrics or the true ceiling** — Run anti-gaming and reality audits before finishing, and deliver a reproducible PR Scorecard reporting verified gains or the measured architectural, physical, or domain floor.
+1. **Quarantine the default** — Write down the obvious solution as the *Control*. Other ideas have to beat it.
+2. **Separate laws from habits** — Label every assumption `LAW`, `CONTRACT`, or `HABIT`. Breakthroughs come from deleting habits, and ambition comes from the measured gap to the real floor, not from a round number.
+3. **Fork worlds, kill them with evidence** — Build at least 3 approaches that each break a *different* assumption, then try to disprove them cheaply. Strangeness is not a reason to drop one; data is.
+4. **Prove the survivor** — Lock a 3-part oracle before editing, test one bet at a time, and when stuck, question the assumption the failed bets shared instead of tuning harder.
 
-| | Conservative Incremental Prompting | `delusional-prompts` (v0.2 Engine) |
+| | Conservative Incremental Prompting | `delusional-prompts` (v0.3) |
 |---|---|---|
-| Primary goal | Safe, localized tweaks inside existing layers | First-principles breakthroughs past local minima |
-| Default blast radius | Unbounded or ad-hoc | Scoped `L1` hot path/module (`L2`/`L3` only when authorized) |
-| Verification timing | Ad-hoc or after editing | **3-Part Hard Oracle** locked *before* editing |
-| Iteration loop | Multi-file guesswork | One Hypothesis Card bet at a time with immediate revert & stop-loss |
-| Quality & anti-gaming | Vulnerable to weakened tests or toy benchmarks | Reality audits: real entrypoints, Chesterton's Fence, mutant checks |
-| Ceiling behavior | Stops quietly at modest gains | Honest bottleneck analysis + reproducible **PR Scorecard** |
+| First idea | Becomes the plan | Becomes the Control to beat |
+| Constraints | Accepted as given | Labelled `LAW` / `CONTRACT` / `HABIT` with evidence |
+| Ambition | Modest, or an arbitrary "10x" | Derived from the gap to the real floor |
+| Alternatives | Variants of one idea | 3+ worlds, each breaking a different assumption |
+| When stuck | Tune harder or give up | Climb once: break the assumption the failures shared |
+| Blast radius | Unbounded or ad hoc | Think wide, edit narrow (`L1` by default) |
+| Verification | After editing | **3-Part Hard Oracle** locked *before* editing |
+| Ending | Stops quietly at modest gains | Scorecard with the remaining gap and what holds it |
 
-## How the 6-Stage Universal Engine Works
+## How the 6-Stage Engine Works
 
 ```mermaid
 flowchart LR
-    A["Scope L1"] --> B["Delusional Reframe"]
-    B --> C["3-Part Hard Oracle"]
-    C --> D["Single-Bet Loop & Revert"]
-    D -->|Fail or more headroom| D
-    D -->|Verified or stop-loss| E["Anti-Gaming Audit"]
-    E --> F["PR Scorecard / Honest Ceiling"]
+    A["1. Anchor Reality"] --> B["2. Expose the Frame"]
+    B --> C["3. Fork & Kill Worlds"]
+    C -->|Thinking only| T["Direction + evidence"]
+    C --> D["4. Hard Oracle"]
+    D --> E["5. Bet / Revert"]
+    E -->|2 low-yield bets: climb once| C
+    E -->|Verified or stop-loss| F["6. Audit & Honest Ceiling"]
 ```
 
-1. **Scope `L1` (Anchor Reality)** — Default to a single hot path, module, or contract (`L1`) unless subsystem (`L2`) or repo-wide (`L3`) scope is explicitly authorized. Inspect `git status`, preserve pre-existing dirty WIP, work in a dedicated branch/worktree when appropriate, and record baseline passing/failing checks so progress is judged cleanly by delta.
-2. **Delusional Reframe** — Explicitly name the timid incremental trap, then reframe the goal into a high-ceiling, first-principles target (10x–100x latency/CI speedup, 50% structural cut, zero-tolerance/impossibility constraint, or adversarial falsification) that micro-tweaks cannot reach.
-3. **3-Part Hard Oracle (Before Production Edits)** — Lock:
-   - **(a) Objective Automated Metric / Check** anchored on the real entrypoint or artifact;
-   - **(b) Preserved Contract** (outputs, ordering, error semantics, side effects, dynamic callers, auth/tenant/transaction boundaries);
-   - **(c) Explicit Anti-Gaming Rules** (no deleting/weakening tests, disabling type checks, faking mocks, or code-golfing).
-   Purely subjective goals without a measurable oracle are narrowed to quantifiable targets or declined.
-4. **Single-Bet Loop & Revert** — Write a 5-line **Hypothesis Card** (`Baseline | Dominant Cause @ file:line | First-Principles Bet | Theoretical Floor | Stop-Loss`), apply **one** structural bet per step against fast targeted verification, revert regressions immediately, and trip **Stop-Loss** after 2 broken harness runs or 2 low-yield bets.
-5. **Anti-Gaming Audit** — Run full delta verification and stack-specific reality checks: separate cold-start vs steady-state and profile phases (`cold_start / io / serialize / cpu / alloc`), verify Chesterton's Fence reachability across `.github/`, Docker/k8s/cron, scripts, and dynamic imports before deleting code, verify property tests fail on an injected or reverted bug, and distinguish `Proven (in code)` from `Proven (abstract model only)`.
-6. **PR Scorecard / Honest Ceiling** — Emit a compact, reproducible scorecard (`Scope`, `Reframed Target`, `Before vs After`, `Oracle & Repro Command`, `Preserved Contracts`, `Ceiling / Trade-offs`).
+1. **Anchor Reality** — Measure the real entrypoint, preserve dirty WIP, and record existing failures so progress is judged by delta.
+2. **Expose the Frame** — Fill in a **Frame Card**: `Control | Real job | Assumptions | Floor & gap`.
+3. **Fork Rival Worlds, Then Kill Them** — For each world, state what it breaks, what must be true, and the cheapest probe that could disprove it. If you only asked for direction, the run ends here with no code edits.
+4. **3-Part Hard Oracle (Before Production Edits)** — Lock an objective check on the real entrypoint, the preserved contract, and explicit anti-gaming rules. Subjective goals are translated into measurable targets first.
+5. **Bet, Revert, or Climb** — One **Hypothesis Card** and one structural bet at a time. A bet may temporarily regress only as a *valley* declared in advance with a checkpoint. After 2 low-yield bets, re-fork once from the assumption they shared.
+6. **Audit & Honest Ceiling** — Check for gaming, prove that new tests can fail, verify reachability before deletions, and deliver a **Scorecard**, including the price of relaxing any contract that holds the ceiling.
 
 ## Illustrative Instantiations
 
@@ -66,7 +65,7 @@ One universal 6-stage engine adapts to both classic `@poteto` goals and everyday
 
 ### Natural Auto-Triggering (No Magic Slogans Needed)
 
-You do **not** need to invoke `$delusional-prompts` by name or quote specific catchphrases (though explicit invocations still work). Natural English and Traditional Chinese requests asking for an order-of-magnitude speedup, aggressive structural pruning, bug-class property tests, zero-flake test loops, crash/retry idempotency, compile-time boundary hardening, invariant proofs, or other ambitious quantifiable breakthroughs trigger the skill automatically.
+You do **not** need to invoke `$delusional-prompts` by name or quote specific catchphrases (though explicit invocations still work). Natural English and Traditional Chinese requests asking for an order-of-magnitude speedup, aggressive structural pruning, bug-class property tests, zero-flake test loops, crash/retry idempotency, compile-time boundary hardening, invariant proofs, or other ambitious quantifiable breakthroughs trigger the skill automatically. So does being stuck or asking for a fundamentally different approach; if you only want direction, it stops after the thinking half and edits nothing.
 
 ### Negative Fences (When It Stays Out of the Way)
 
@@ -83,10 +82,11 @@ During normal coding, the skill never hijacks an unrelated task into an unreques
 
 ## Composability
 
-- **With `up-to-you`**: Clean separation of concerns—`up-to-you` governs **Decision Policy** (autonomously picking `L1` scope, branch name, native harness/library, and logging choices in `## Decisions made`), while `delusional-prompts` governs the **Verification Contract** (hard oracle first, anti-gaming, stop-loss, authorization gates). Plain `"up to you"` never triggers `delusional-prompts`.
-- **With `/swarm`**: Stay single-agent at `L1` to keep token overhead low. Escalate to `/swarm` at `L2`/`L3` for two high-leverage patterns:
+- **With `up-to-you`**: Clean separation of concerns—`up-to-you` governs **Decision Policy** (autonomously picking `L1` scope, branch name, native harness/library, and logging choices in `## Decisions made`), while `delusional-prompts` governs **Framing and the Verification Contract** (assumption hunting, hard oracle first, anti-gaming, stop-loss, authorization gates). Plain `"up to you"` never triggers `delusional-prompts`.
+- **With `/swarm`**: Stay single-agent at `L1` to keep token overhead low. Escalate to `/swarm` at `L2`/`L3` for three high-leverage patterns:
   1. **Author / Verifier Isolation** — A separate verifier locks and owns the equivalence oracle, caller-reachability check, or counterexample fuzzer so the author cannot weaken verification.
-  2. **Parallel Hypothesis Racing / Sharded Mining** — Competing architectural bets run in `workspace: "share"` worktrees scored on one frozen baseline, or bug classes / invariant boundaries shard in parallel.
+  2. **Isolated World Forking** — Agents that cannot see the default answer or each other propose rival approaches, so they do not converge on one idea.
+  3. **Parallel Hypothesis Racing / Sharded Mining** — Competing architectural bets run in `workspace: "share"` worktrees scored on one frozen baseline, or bug classes / invariant boundaries shard in parallel.
 
 ## Use
 
@@ -94,6 +94,10 @@ Trigger naturally with an ambitious quantifiable goal—or name `$delusional-pro
 
 ```text
 Our invoice export endpoint takes 12s at p95. Redesign the bottleneck from first principles to make it 100x faster—profile the real entrypoint first, keep outputs identical, and show before/after numbers or the physical floor.
+```
+
+```text
+We have tuned this sync design three times and it is still fragile. Think differently: which assumptions are we stuck in, and what would the design look like without them? Don't write code yet.
 ```
 
 ```text
@@ -121,7 +125,7 @@ Use $delusional-prompts to shrink our production Docker image below 80 MB while 
 - **Verify first, edit second**: Lock a reproducible 3-part hard oracle (objective metric/check, preserved contract, anti-gaming rules) before modifying production code.
 - **Isolate safely & preserve dirty WIP**: Default to `L1` scope, check `git status` before branching/worktree isolation, preserve unrelated dirty edits, and judge checks by baseline delta.
 - **Never game the metric**: Never delete or weaken tests/assertions, add `any`/`@ts-ignore`/`# type: ignore`, benchmark toy mocks, skip Chesterton's Fence reachability checks, write tautological properties, or code-golf readability.
-- **Stop fast & report ceilings honestly**: Enforce the 2-strike stop-loss on broken harnesses or low-yield bets, and report measured architectural, physical, or irreducible-complexity floors honestly.
+- **Climb once, then stop honestly**: After 2 low-yield bets, re-fork once from the assumption they shared. Stop after 2 broken harness runs or 2 more low-yield bets, and report measured architectural, physical, or irreducible-complexity floors honestly.
 - **Respect authorization boundaries**: Stop and ask before unauthorized destructive data deletion, schema drops, breaking public contracts, external publication, or credentialed/production side effects.
 
 ## Install
@@ -217,6 +221,7 @@ SKILL.md
 agents/
 └── openai.yaml
 references/
+├── reframing.md
 ├── oracle-design.md
 └── examples.md
 evals/
@@ -226,7 +231,7 @@ scripts/
 └── check_skill.py
 ```
 
-The root `SKILL.md` is a lean universal kernel (`<= 180` lines). Oracle design patterns across problem archetypes live in [references/oracle-design.md](references/oracle-design.md), and before/after calibration instantiations live in [references/examples.md](references/examples.md), both loaded on demand.
+The root `SKILL.md` is a lean universal kernel (`<= 180` lines). Techniques for finding and breaking assumptions live in [references/reframing.md](references/reframing.md), oracle design patterns across problem archetypes live in [references/oracle-design.md](references/oracle-design.md), and before/after calibration instantiations live in [references/examples.md](references/examples.md), all loaded on demand.
 
 ## Validate
 
@@ -236,9 +241,9 @@ Run the dependency-free validator:
 python3 scripts/check_skill.py
 ```
 
-`check_skill.py` enforces the lean `SKILL.md` line cap (`<= 180`), `description` length (`<= 900`), `agents/openai.yaml` metadata (`short_description <= 64`), valid `references/` links (`oracle-design.md` and `examples.md`), and non-empty `evals/cases.yaml`.
+`check_skill.py` enforces the lean `SKILL.md` line cap (`<= 180`), `description` length (`<= 900`), `agents/openai.yaml` metadata (`short_description <= 64`), valid `references/` links (`reframing.md`, `oracle-design.md`, and `examples.md`), and non-empty `evals/cases.yaml`.
 
-The GitHub Actions workflow runs Skills CLI discovery plus project-scoped and global Codex installation smoke tests verifying `references/oracle-design.md` and `references/examples.md`. The global test asserts the current `$HOME/.agents/skills` location and rejects the legacy `$HOME/.codex/skills` path.
+The GitHub Actions workflow runs Skills CLI discovery plus project-scoped and global Codex installation smoke tests verifying `references/reframing.md`, `references/oracle-design.md`, and `references/examples.md`. The global test asserts the current `$HOME/.agents/skills` location and rejects the legacy `$HOME/.codex/skills` path.
 
 ## Contributing
 

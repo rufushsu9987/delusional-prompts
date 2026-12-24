@@ -43,6 +43,7 @@ jobs:
             --copy
           installed="$target/.agents/skills/delusional-prompts"
           test -f "$installed/SKILL.md"
+          test -f "$installed/references/reframing.md"
           test -f "$installed/references/oracle-design.md"
           test -f "$installed/references/examples.md"
           test ! -e "$installed/references/modes-playbook.md"
@@ -61,6 +62,7 @@ jobs:
             --copy
           installed="$HOME/.agents/skills/delusional-prompts"
           test -f "$installed/SKILL.md"
+          test -f "$installed/references/reframing.md"
           test -f "$installed/references/oracle-design.md"
           test -f "$installed/references/examples.md"
           test ! -e "$installed/references/modes-playbook.md"

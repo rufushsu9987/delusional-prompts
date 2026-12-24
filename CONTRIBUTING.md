@@ -6,16 +6,17 @@ Thank you for helping make `delusional-prompts` sharper, more versatile, and rig
 
 Every contribution should preserve the invariants of the universal 6-stage engine:
 
-1. **Universal loop over hardcoded mode bloat**: Keep `SKILL.md` as a lean, domain-agnostic kernel (`<= 180` lines) encoding the universal reframe-oracle-iterate-audit loop rather than adding rigid mode menus.
+1. **Universal loop over hardcoded mode bloat**: Keep `SKILL.md` as a lean, domain-agnostic kernel (`<= 180` lines) encoding the universal frame-fork-prove loop rather than adding rigid mode menus. Reframing must stay a *procedure* (labelled assumptions, distinct worlds, kill probes), never an exhortation to "think bigger".
 2. **3-Part Hard Oracle before production edits**: Require an objective automated metric/check anchored on the real entrypoint or artifact, an explicit preserved contract, and clear anti-gaming rules *before* touching production code (and narrow or decline purely subjective goals).
 3. **Scoped `L1` isolation & delta safety**: Default to one hot path or module (`L1`), preserve pre-existing dirty WIP, isolate aggressive rewrites in a dedicated branch/worktree, and judge checks by baseline delta.
-4. **Single-bet iteration with revert & stop-loss**: Test one first-principles hypothesis at a time against targeted checks, revert failed bets immediately, and stop honestly after 2 broken harness runs or 2 low-yield bets.
+4. **Single-bet iteration with revert, climb & stop-loss**: Test one hypothesis at a time and revert failed bets (only a valley declared in advance may regress temporarily). After 2 low-yield bets, re-fork once from the assumption they shared; stop honestly after 2 broken harness runs or 2 more low-yield bets.
 5. **Zero metric gaming & real-world reality checks**: Never weaken or delete tests, relax types (`any`, ignores), code-golf readability, benchmark toy mocks, skip Chesterton's Fence dynamic/external reachability checks, write tautological property tests, or claim code-level proof from prose or unbacked abstract models.
 6. **Honest ceilings & sharp trigger fences**: Report physical, architectural, or irreducible-complexity floors honestly, and keep clear negative boundaries so routine work stays with specialized skills.
 
 ## Pull requests
 
 - Keep `SKILL.md` focused and strictly **`<= 180` lines**, with `description <= 900` characters and `agents/openai.yaml` `short_description <= 64` characters.
+- Place reframing techniques in [references/reframing.md](references/reframing.md).
 - Place archetype-specific oracle guidance in [references/oracle-design.md](references/oracle-design.md) and calibration examples in [references/examples.md](references/examples.md).
 - Add or update **both positive and negative evaluation cases** in [evals/cases.yaml](evals/cases.yaml) for any change to routing, guardrails, or engine stages.
 - Run `python3 scripts/check_skill.py` before opening a pull request.

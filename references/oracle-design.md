@@ -144,7 +144,7 @@ Accept **any** novel quantifiable engineering target outside classic patterns (e
 | **(b) Preserved Contract** | Functional E2E checks & runtime dependencies intact | Full HTTP/TLS/tzdata/native-addon integration smoke test inside built container |
 | **(c) Anti-Gaming Rule** | Banned shortcuts that fake the metric | No stripping required CA certs/`tzdata`, no lazy startup downloads |
 
-**Subjective Goal Refusal**: Categorically refuse or narrow purely subjective prompts (*"make the code 10x cleaner"*, *"make DX 10x better"*, *"cut cloud bill 10x"* without local billing/telemetry) until anchored to a measurable automated oracle.
+**Subjective Goal Translation**: Do not edit code for purely subjective prompts (*"make the code 10x cleaner"*, *"make DX 10x better"*, *"cut cloud bill 10x"* without local billing/telemetry) until anchored to a measurable automated oracle. Ask what would be observably different if the goal were achieved, then propose 2–3 measurable targets.
 
 ---
 
@@ -155,4 +155,4 @@ Accept **any** novel quantifiable engineering target outside classic patterns (e
 3. **Two-Tier Verification Loop**:
    - **Per-step (fast)**: Run targeted unit, typecheck, and contract oracle checks after every single bet/cut.
    - **Baseline & Exit (full)**: Run the complete build, lint, typecheck, test, and oracle suite at baseline and before final delivery.
-4. **Single-Bet Revert & Stop-Loss**: Test one hypothesis per step; revert failed bets immediately before starting the next. Trip **Stop-Loss** after 2 broken harness setups or 2 low-yield bets and report the honest ceiling.
+4. **Single-Bet Revert, Climb & Stop-Loss**: Test one hypothesis per step; revert failed bets before starting the next, unless the card declared a valley with a checkpoint and step limit *in advance*. After 2 low-yield bets, name the assumption they shared and re-fork once ([reframing.md](reframing.md)). Trip **Stop-Loss** after 2 broken harness runs, 2 more low-yield bets after that climb, or when the shared assumption is a `LAW` or `CONTRACT`; then report the honest ceiling.

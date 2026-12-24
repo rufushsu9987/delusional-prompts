@@ -1,11 +1,11 @@
 ---
 name: delusional-prompts
-description: "High-leverage engineering breakthroughs beyond timid incremental tweaks ('delusional prompts'). Triggers naturally whenever the user wants an order-of-magnitude, structural, or zero-tolerance jump backed by hard verification: drastic speedups, profiling, or CI/build loops ('100x faster', '數量級加速'), slashing dead layers/bloat ('delete half', '安全砍半', '大幅瘦身'), turning bug classes into property/automated checks ('防回歸'), hardening flaky retries, illegal states, or invariants ('消除非法狀態', '找反例'), or any ambitious quantifiable goal. Reframe first, lock an ungameable oracle before editing, and isolate safely. Do NOT use for small features/PRs, routine single-bug fixes (oma-debug), readability-only refactors (oma-refactor), browser CWV audits (web-perf), threat-model/AppSec scans (security-*), review-only QA (oma-qa), or plain delegation (up-to-you)."
+description: "Break out of default thinking, then prove the result. Use when the obvious answer is not good enough: the user is stuck, wants a fundamentally different approach ('think differently', '跳脫框架', '換個思路', '大膽思考'), or wants an order-of-magnitude, structural, or zero-tolerance jump: drastic speedups or CI loops ('100x faster', '數量級加速'), slashing bloat ('delete half', '安全砍半'), killing whole bug classes ('防回歸'), or hardening retries, states, and invariants ('消除非法狀態', '找反例'). Exposes inherited assumptions, forks rival approaches, and locks an ungameable oracle before editing. Do NOT use for small features/PRs, routine single-bug fixes (oma-debug), readability-only refactors (oma-refactor), browser CWV audits (web-perf), AppSec scans (security-*), review-only QA (oma-qa), or plain delegation (up-to-you)."
 license: MIT
 compatibility: Works with Agent Skills-compatible clients (Codex, Claude Code, Antigravity, Orca). Requires local repo tools for benchmarks, tests, and verification.
 metadata:
   author: Rufus Hsu
-  version: "0.2.0"
+  version: "0.3.0"
   homepage: https://github.com/rufushsu9987/delusional-prompts
 ---
 
@@ -13,83 +13,110 @@ metadata:
 
 ## Core Principle
 
-Timid goals keep agents trapped in local-minima patches. Pair an **Extreme Reframe**—a target impossible to hit via cosmetic tweaks—with an **Ungameable Verification Loop** locked *before* touching production code.
+Your first idea is the most common answer, not the best one. It inherits every assumption already in the code, the prompt, and your training. Asking for "bolder" ideas only yields a louder version of it.
 
-## Non-Negotiable Guardrails
+So do not try to be creative. **Find the assumption everyone is obeying, check whether anything enforces it, and build the world where it is false.** Then try to kill that world with evidence. Be delusional about the approach and ruthless about the proof.
 
-1. **Verify before editing**: Lock a repeatable benchmark, equivalence check, property/mutant gate, or type/state oracle before editing production code.
-2. **Isolate safely**: Check `git status --short` first. Work on a local branch (`git switch -c delusional/<target>`) or clean sibling worktree, and explicitly preserve dirty WIP before starting.
-3. **Never game metrics**: Never delete or weaken tests/assertions, skip edge cases, relax types (`any`, `@ts-ignore`, `# type: ignore`), code-golf readability, strip comments/migrations to inflate LOC cuts, or swap in toy/mocked benchmarks.
-4. **Report ceilings honestly**: When physical I/O, external limits, or essential domain complexity cap the gain, stop cleanly and report the exact bottleneck and highest verified result.
-5. **Gate external or destructive actions**: Stop and ask before force-pushing, dropping data, migrating live schemas, breaking public contracts without approval, or installing heavy unrequested external toolchains.
+## Guardrails
 
-## The Universal 6-Stage Engine
+1. **Think wide, edit narrow**: Question anything, including the task itself. Edit only the authorized scope: by default **one** hot path, module, or contract (`L1`); a subsystem (`L2`) or the whole repo (`L3`) needs explicit authorization.
+2. **Verify before editing**: Lock the oracle (Stage 4) before touching production code. Reading, measuring, and scratch probes are free.
+3. **Isolate safely**: Run `git status --short` first, preserve dirty WIP, and work on a local branch (`git switch -c delusional/<target>`) or clean worktree.
+4. **Never game metrics**: Never delete or weaken tests, skip edge cases, relax types (`any`, `@ts-ignore`, `# type: ignore`), code-golf, strip comments/migrations to inflate LOC cuts, or benchmark mocks.
+5. **Gate external or destructive actions**: Ask before force-pushing, dropping data, migrating live schemas, breaking public contracts, or installing heavy toolchains.
 
-### 1. Anchor Scope & Reality (`L1` Default)
+## Break the Frame
 
-- Lock onto **one** hot path, module, or contract (`L1`) before deep repo reads; escalate to `L2` (subsystem) or `L3` (repo-wide) only when explicitly authorized.
-- On broad repo requests (`>50` files / `>10k` LOC), profile or triage first and lock the top 1–2 hotspots driving `>=60%` of the problem.
-- Record baseline failing tests, lints, and type errors up front to judge strictly by **delta**—never drift into fixing unrelated pre-existing issues.
+### 1. Anchor Reality
 
-### 2. Delusional Reframe (Break the Local Minimum)
+- Measure the real entrypoint. Record pre-existing test, lint, and type failures and judge only by **delta**; never drift into fixing unrelated ones.
+- On broad requests (`>50` files / `>10k` LOC), profile or triage first and lock the top 1–2 hotspots driving `>=60%` of the problem.
 
-- Explicitly name the **timid incremental trap** (micro-tweaking loops, patching `foo?.bar ?? ""`, wrapping calls in `retry(3)`, copying one literal regression test, or guessing hotspots from code reading).
-- Reframe the goal into an **extreme, first-principles target**—a `10x–100x` metric jump, a `50%` structural cut, zero-tolerance crash/flake elimination, or adversarial falsification—that forces questioning architecture, data structures, boundaries, or state models.
+### 2. Expose the Frame
 
-### 3. Lock a 3-Part Hard Oracle (Before Any Edit)
+Work through these four moves and record them in a compact **Frame Card**. Techniques and a worked example: [references/reframing.md](references/reframing.md).
 
-Define and verify all three parts before touching production code (see [references/oracle-design.md](references/oracle-design.md)):
+```text
+Control:      <the first solution you would have shipped>
+Real job:     <outcome someone needs, stated without naming the current mechanism>
+Assumptions:  <each load-bearing belief -> LAW | CONTRACT | HABIT, with evidence>
+Floor & gap:  <best result if only LAWs and CONTRACTs applied> vs <baseline>
+```
 
-- **(a) Objective Automated Metric / Pass-Fail Check**: Anchored on the real user-named entrypoint, build artifact, or executable boundary—never a detached synthetic micro-path.
-- **(b) Preserved Contract**: Snapshotted outputs, ordering, error semantics, side effects, dynamic/CI callers, and auth, tenant, or transaction boundaries.
-- **(c) Explicit Anti-Gaming Rules**: Concrete shortcuts declared invalid for the run.
+- **Control**: Write your default answer down, then set it aside. It is the benchmark other ideas must beat, not a candidate to polish.
+- **Real job**: Ask what breaks if this thing does not exist at all. Work nobody needs has an optimal cost of zero.
+- **Assumptions**: List what the Control silently obeys. `LAW` = physics, math, or protocol. `CONTRACT` = a named caller, user, or regulation depends on it. `HABIT` = you looked and found neither. "It has always been this way" is a `HABIT`; "I did not check" is not a label. Breakthroughs come from deleting `HABIT`s.
+- **Floor & gap**: Derive ambition from the gap instead of picking a round number. A gap of `200x` makes `3x` timid; a gap of `1.3x` means the design is near-optimal, so say so and ship the Control. For zero-tolerance goals, the floor is the failures that remain possible *by construction*.
 
-Refuse or narrow purely subjective goals (e.g., *"make this 10x cleaner"*) that cannot be anchored to an objective automated oracle before editing code.
+If a `CONTRACT` is what holds the gap open, do not break it: report its price (*"allowing 5-minute staleness buys ~40x"*) and let its owner decide.
 
-### 4. Hypothesis Card & Single-Bet Revert Loop
+### 3. Fork Rival Worlds, Then Kill Them
 
-Before each structural bet, emit a 5-line **Hypothesis Card**:
+- Generate **at least 3** worlds before judging any. Each must break a **different** assumption. Two ideas that break the same one are one idea; a different library or tuning value breaks none.
+- Include one world that **removes the problem** instead of solving it, and one you expect to be wrong.
+- For each, write `Breaks:` (assumption), `Must be true:` (its riskiest claim), and `Cheapest kill:` (a query, count, grep, or scratch spike that could disprove it in minutes).
+- Run the kill probes against real data, cheapest first. Drop worlds on **evidence**, never because they feel strange, risky, or unlike the codebase.
+- Pick the survivor with the best verified upside. If the Control wins, ship it and say so: novelty is not a result.
+
+When the user asked only for thinking, direction, or a design decision, **stop here**: deliver the Frame Card, surviving and killed worlds with their evidence, a recommendation, and the next cheapest probe. Label anything unprobed as a guess. No code edits.
+
+## Prove It
+
+### 4. Lock a 3-Part Hard Oracle (Before Any Edit)
+
+See [references/oracle-design.md](references/oracle-design.md) for recipes by problem type.
+
+- **(a) Objective check**: Automated pass/fail or metric on the real user-named entrypoint or artifact, never a detached micro-path.
+- **(b) Preserved contract**: Outputs, ordering, error semantics, side effects, dynamic/CI callers, and auth, tenant, or transaction boundaries.
+- **(c) Anti-gaming rules**: The specific shortcuts that are invalid for this run.
+
+For subjective goals (*"10x cleaner"*), ask what would be observably different if it were achieved, and propose 2–3 measurable targets. Do not edit code until one is anchored to an oracle.
+
+### 5. Bet, Revert, or Climb
+
+Before each bet, emit a 5-line **Hypothesis Card**:
 
 ```text
 Baseline:             <measured entrypoint metric, code-only LOC, or Tier-1 risk>
 Dominant Cause:       <measured phase/bloat/race @ file:line>
-First-Principles Bet: <single algorithmic, architectural, boundary, or type shift>
-Theoretical Floor:    <physical, protocol, or essential domain limit>
-Stop-Loss:            <revert rule and max attempts before ceiling report>
+First-Principles Bet: <single structural shift, and the assumption it breaks>
+Theoretical Floor:    <LAW or CONTRACT limit from the Frame Card>
+Stop-Loss:            <revert rule and max attempts>
 ```
 
-- Apply **one** structural bet or cohesive cut per step against fast targeted unit/type/contract checks (saving full-suite runs for baseline, milestones, and final exit).
-- If a bet fails the oracle or regresses, **revert immediately** before testing the next idea—never stack unverified rewrites.
-- **Trip Stop-Loss** after **2** broken harness runs or **2** consecutive low-yield bets (`<2x` perf gain or `<15%` safe LOC cut) and jump to Stage 6 to report the measured ceiling.
+- Apply **one** bet per step against fast targeted checks; save full-suite runs for baseline, milestones, and exit. **Revert** a failed bet before trying the next.
+- **Declared valley**: Some structural bets must get worse before they get better. Allow this only if the card names, *in advance*, the expected regression, the checkpoint that must turn green, and a step limit. Miss the checkpoint and revert the entire valley. No retroactive valleys.
+- **Climb, do not grind**: After **2** consecutive low-yield bets (`<2x` perf or `<15%` safe LOC cut), stop tuning. Name the assumption **both bets shared**: that is the real frame. Add it to the Frame Card and re-fork **once** from Stage 3.
+- **Stop-Loss**: Go to Stage 6 and report the ceiling after **2** broken harness runs, **2** more low-yield bets following the climb, or immediately if the shared assumption is a `LAW` or `CONTRACT`.
 
-### 5. Anti-Gaming & Reality Audit
+### 6. Audit & Honest Ceiling
 
-- **Full delta check**: Re-run full-suite delta verification (`0` new skips, `0` weakened checks, `0` unapproved type suppressions).
-- **Detection-power proof**: Prove newly added properties/checks **fail with a shrunk counterexample** against a temporary revert or scratch mutant—never ship tautologies.
-- **Chesterton's Fence**: Verify reachability beyond static dead-code tools across `.github/`, `Dockerfile*`, configs, scripts, webhooks, and dynamic imports; mark ambiguous items `Uncertain — keep & flag`.
-- **Metric & proof honesty**: Separate cold-start vs steady-state metrics, count code-only LOC (excluding tests/comments/migrations), and separate **`Proven (in code)`** from **`Proven (abstract model only; code binding via <check>)`**.
+- **Delta**: Full suite shows `0` new skips, weakened checks, or unapproved type suppressions.
+- **Detection power**: New properties/checks must **fail with a shrunk counterexample** against a temporary revert or scratch mutant.
+- **Chesterton's Fence**: Before deleting, verify reachability across `.github/`, `Dockerfile*`, configs, scripts, webhooks, and dynamic imports; mark ambiguous items `Uncertain — keep & flag`.
+- **Honesty**: Separate cold-start from steady-state, count code-only LOC, and separate **`Proven (in code)`** from **`Proven (abstract model only; code binding via <check>)`**.
 
-### 6. Honest Ceiling & Reproducible Deliverable
-
-Leave a single-command reproducible harness/test (pinned seeds, corpus, env notes) and cohesive revertible commits. Deliver a compact PR-ready Scorecard:
+Leave a single-command reproducible harness, cohesive revertible commits, and this scorecard:
 
 ```markdown
 ## Deliverable Scorecard
 - **Scope**: <L1/L2/L3 target and branch>
-- **Reframed Target**: <extreme target vs timid trap avoided>
-- **Before vs After**: <measured baseline -> verified outcome>
+- **Frame Broken**: <assumption deleted, and why it was only a HABIT>
+- **Before vs After**: <measured baseline -> verified outcome, vs the Control where measured>
+- **Worlds Killed**: <rival -> evidence that killed it>
 - **Oracle & Repro Command**: `<exact command>`
 - **Preserved Contracts**: <equivalence checks, boundaries, test/type delta>
-- **Ceiling / Trade-offs**: <physical/essential floor, assumptions, or next step>
+- **Ceiling / Trade-offs**: <remaining gap, the LAW or CONTRACT holding it, price of relaxing it>
 ```
 
 ## Composability & Restraint
 
-- **With `up-to-you`**: `up-to-you` governs decision autonomy (safe reversible defaults without needless questions); `delusional-prompts` governs the verification contract (oracle-first, anti-gaming, stop-loss). Plain ambiguity delegation never triggers this skill.
-- **With `/swarm`**: Stay single-agent at `L1`. At `L2`/`L3`, use `/swarm` for **Author/Verifier isolation** (verifier freezes the oracle, mutant gate, or reachability audit) or **parallel hypothesis racing** in `workspace:"share"` copies scored on one frozen baseline.
-- **Proactive restraint**: During ordinary tasks, never hijack into an unrequested rewrite—finish cleanly and optionally add a 1-line **10x Opportunity** note proposing a separate `L1` branch.
+- **With `up-to-you`**: It governs decision autonomy; this skill governs framing and verification. Plain delegation never triggers this skill.
+- **With `/swarm`**: Stay single-agent at `L1`. At `L2`/`L3`, fork worlds in **isolated contexts that cannot see the Control or each other** (shared context converges on one idea), race them in `workspace:"share"` copies on one frozen baseline, and keep the verifier separate from the author.
+- **Proactive restraint**: Never hijack an ordinary task into an unrequested rewrite. Finish it, then optionally add a 1-line **10x Opportunity** note.
 
 ## References
 
-- [references/oracle-design.md](references/oracle-design.md) — Oracle archetypes, reachability/mutation/proof-cost ladders, and real-world failure traps.
-- [references/examples.md](references/examples.md) — Instantiations of this universal 6-stage engine across classic and novel engineering problems.
+- [references/reframing.md](references/reframing.md) — Assumption-hunting questions, world-forking operators, fake-breakthrough traps, and a worked example. Read at Stage 2, or when every idea looks alike.
+- [references/oracle-design.md](references/oracle-design.md) — Oracle archetypes, reachability/mutation/proof-cost ladders, and failure traps. Read at Stage 4.
+- [references/examples.md](references/examples.md) — Full-engine instantiations across classic and novel problems.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Delusional Prompts"
-  short_description: "Escape local minima with extreme goals and hard verification"
-  default_prompt: "Apply $delusional-prompts to reframe this engineering goal past incremental tweaks, lock an ungameable verification oracle first, and iterate to a verified breakthrough or honest ceiling."
+  short_description: "Break inherited assumptions, fork rivals, prove the winner"
+  default_prompt: "Apply $delusional-prompts to expose the assumptions behind the obvious answer, fork rival approaches that each break a different one, kill them with cheap evidence, then prove the survivor against an ungameable oracle or report the honest ceiling."

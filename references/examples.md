@@ -1,6 +1,6 @@
 # Universal Engine Instantiations
 
-Every example below applies the **same universal 6-stage engineering engine** (`Anchor Scope -> Delusional Reframe -> 3-Part Hard Oracle -> Hypothesis Card & Revert Loop -> Anti-Gaming Audit -> Honest Ceiling Scorecard`) rather than a fixed menu of modes. Each contrasts a verified engineering breakthrough against common metric-gaming failures.
+Every example below applies the **same universal 6-stage engineering engine** (`Anchor -> Expose the Frame -> Fork & Kill Worlds -> 3-Part Hard Oracle -> Bet / Revert / Climb -> Audit & Honest Ceiling`) rather than a fixed menu of modes. These examples focus on the proof half, and their scenarios and numbers are illustrative; for how to *find* the reframe, see [reframing.md](reframing.md). Each contrasts a verified engineering breakthrough against common metric-gaming failures.
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@ Every example below applies the **same universal 6-stage engineering engine** (`
 - [6. Crash & Retry Idempotency Under Fault Injection](#6-crash--retry-idempotency-under-fault-injection)
 - [7. Making Illegal States Unrepresentable at Domain Boundaries](#7-making-illegal-states-unrepresentable-at-domain-boundaries)
 - [8. Off-Menu Target: Container Image & Cold-Boot Footprint (`custom-target`)](#8-off-menu-target-container-image--cold-boot-footprint-custom-target)
-- [Stage-3 Refusal Gate: Subjective Requests Without an Oracle](#stage-3-refusal-gate-subjective-requests-without-an-oracle)
+- [Stage-4 Gate: Subjective Requests Without an Oracle](#stage-4-gate-subjective-requests-without-an-oracle)
 
 ---
 
@@ -145,7 +145,7 @@ Every example below applies the **same universal 6-stage engineering engine** (`
 
 ---
 
-## Stage-3 Refusal Gate: Subjective Requests Without an Oracle
+## Stage-4 Gate: Subjective Requests Without an Oracle
 
 - **User's Problem**: *"Make our codebase 10x cleaner and 10x better developer experience."*
-- **Stage-3 Action**: Do **not** start editing. Explicitly explain that *"10x cleaner"* and *"better DX"* have no objective, ungameable automated pass/fail oracle, and propose concrete, quantifiable re-anchors (e.g., *"Cut build+test cold loop from 90s to <10s across 10 runs"* or *"Eliminate all `any` casts and unvalidated JSON parses in `src/api/`"*) before making any code change.
+- **Stage-4 Action**: Do **not** start editing. Explicitly explain that *"10x cleaner"* and *"better DX"* have no objective, ungameable automated pass/fail oracle, and propose concrete, quantifiable re-anchors (e.g., *"Cut build+test cold loop from 90s to <10s across 10 runs"* or *"Eliminate all `any` casts and unvalidated JSON parses in `src/api/`"*) before making any code change.
